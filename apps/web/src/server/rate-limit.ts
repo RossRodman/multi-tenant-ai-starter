@@ -8,6 +8,8 @@ const ORG_CREATE_WINDOW_MS = 60 * 60 * 1000;
 export const INVITE_LIMIT = 50;
 const INVITE_WINDOW_MS = 60 * 60 * 1000;
 
+export const CHAT_LIMIT = 20;
+
 const SWEEP_ABOVE = 10_000;
 
 interface Window {
@@ -88,6 +90,8 @@ export const inviteLimiter = createRateLimiter({
   limit: INVITE_LIMIT,
   windowMs: INVITE_WINDOW_MS,
 });
+
+export const chatLimiter = createRateLimiter({ limit: CHAT_LIMIT, windowMs: WINDOW_MS });
 
 export function clientIp(headers: Headers, trustedProxyHops: number) {
   const hops = (headers.get("x-forwarded-for") ?? "")

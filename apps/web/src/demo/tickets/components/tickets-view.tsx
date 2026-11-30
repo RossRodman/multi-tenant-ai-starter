@@ -74,7 +74,15 @@ function EmptyState({ slug, organization }: { slug: string; organization: string
           Tickets are visible to everyone in {organization}. Create the first one.
         </p>
       </div>
-      <NewTicketLink slug={slug} label="Create ticket" />
+      <div className="flex flex-wrap justify-center gap-3">
+        <NewTicketLink slug={slug} label="Create ticket" />
+        <Link
+          href={`/o/${slug}/assistant` as Route}
+          className={cn(buttonVariants({ variant: "outline" }), "w-auto")}
+        >
+          Ask the assistant
+        </Link>
+      </div>
     </section>
   );
 }
