@@ -1,5 +1,5 @@
 export type { Client } from "./client";
-export type { Database } from "./database.types";
+export type { Database, Json } from "./database.types";
 export { createBrowserClient } from "./browser";
 export type { BrowserClientOptions } from "./browser";
 export { createServerClient } from "./server";

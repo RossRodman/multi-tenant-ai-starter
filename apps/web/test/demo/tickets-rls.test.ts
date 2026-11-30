@@ -4,10 +4,10 @@ import { createSessionlessClient } from "@repo/db";
 
 import { env } from "../env";
 import { createAdminClient } from "../harness";
-import { ticketFixtures } from "./setup";
-import type { User } from "./setup";
+import { orgFixtures } from "../fixtures";
+import type { User } from "../fixtures";
 
-const { db, newUser, newOrg, leave } = ticketFixtures();
+const { db, newUser, newOrg, leave } = orgFixtures();
 
 let owner: User;
 let admin: User;
@@ -33,11 +33,13 @@ beforeAll(async () => {
     newUser("tk-member"),
     newUser("tk-outsider"),
   ]);
-  orgId = await newOrg(owner, [
-    [admin, "admin"],
-    [member, "member"],
-  ]);
-  foreignOrgId = await newOrg(outsider);
+  orgId = (
+    await newOrg(owner, [
+      [admin, "admin"],
+      [member, "member"],
+    ])
+  ).id;
+  foreignOrgId = (await newOrg(outsider)).id;
 });
 
 describe("tickets RLS", () => {
@@ -203,7 +205,7 @@ describe("tickets RLS", () => {
 
   it("keeps updated_at when the author's account is deleted", async () => {
     const author = await newUser("tk-gone");
-    const org = await newOrg(owner, [[author, "member"]]);
+    const org = (await newOrg(owner, [[author, "member"]])).id;
     const id = await insertTicket(author, org);
     const before = await db.query<{ updated_at: Date }>(
       "select updated_at from public.tickets where id = $1",
@@ -219,7 +221,7 @@ describe("tickets RLS", () => {
 
   it("cuts off a member who leaves and keeps their tickets", async () => {
     const leaver = await newUser("tk-leaver");
-    const leftOrg = await newOrg(owner, [[leaver, "member"]]);
+    const leftOrg = (await newOrg(owner, [[leaver, "member"]])).id;
     const id = await insertTicket(leaver, leftOrg);
     await leave(leftOrg, leaver);
 

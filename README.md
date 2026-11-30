@@ -9,6 +9,7 @@ apps/
   web/            Next.js application (UI in src/app, backend code in src/server, demo module in src/demo)
 packages/
   config/         Shared TypeScript and ESLint configuration
+  ai/             Tool-use loop, tool definitions, signed proposals and a scripted model for tests
   billing/        Plans config, Stripe sync, Checkout, Customer Portal and webhook handling
   db/             Typed Supabase client factories and generated database types
 supabase/         Local stack configuration and SQL migrations
@@ -95,18 +96,28 @@ Without the three variables the app runs, the billing page says "Billing is not 
 
 Stripe Tax is off. To charge tax, enable it in the Dashboard, set the products' tax code, and add `automatic_tax: { enabled: true }` and `customer_update: { address: "auto" }` to the Checkout session in `packages/billing/src/checkout.ts`.
 
+## Assistant
+
+Every member can ask the assistant about the organization's tickets and have it propose changes. It runs with the member's own session, so it sees what the member sees, and it never changes anything by itself: a proposal takes effect when the member confirms it. Conversations are stored and only their author can see them; the author can delete them. Each message counts against the plan's monthly AI limit (Free 50, Pro 1000, Team 5000).
+
+1. Put an Anthropic API key in `.env` as `ANTHROPIC_API_KEY`.
+2. Optionally set `ANTHROPIC_MODEL` (default `claude-opus-5-5`).
+
+Without a key the app runs and the assistant page says it isn't configured. Tests and CI use a scripted model and need no key.
+
 ## Demo module
 
 Tickets are a small demo domain so the tenancy rules and the agent have data to work on: every member of an organization sees its tickets, authors edit, close and delete their own, and admins and owners any. Search uses Postgres full-text search with the `english` configuration; for another language, change it in the migration and in `apps/web/src/demo/tickets/tickets.ts`.
 
-The core never imports the module (ESLint enforces it), so it can be removed or replaced with your own domain:
+The core imports the module in two places only, the navigation and the assistant's contribution (ESLint enforces it), so it can be removed or replaced with your own domain:
 
 1. Delete `apps/web/src/demo/`, `apps/web/src/app/o/[slug]/(demo)/` and `apps/web/test/demo/`.
 2. Remove the `demoNavLinks` import and spread from `apps/web/src/app/o/[slug]/nav-links.tsx`.
-3. Delete `supabase/migrations/20261126120000_demo_tickets.sql` if it was never applied to a hosted project; otherwise add a migration that drops `public.tickets` and `private.touch_ticket()`.
-4. Run `yarn db:reset && yarn db:types`.
+3. In `apps/web/src/server/ai/tools.ts`, replace the `demoAgent` import with an empty contribution, `{ tools: () => [], prompt: "", copy: {} }`; the assistant then answers without tools and without any ticket wording. Register your own module's tools, prompt rules and chat copy there.
+4. Delete `supabase/migrations/20261126120000_demo_tickets.sql` if it was never applied to a hosted project; otherwise add a migration that drops `public.tickets` and `private.touch_ticket()`.
+5. Run `yarn db:reset && yarn db:types`.
 
-A replacement module follows the same layout: its own migration with RLS, a folder under `src/demo/` with functions that take the user's client and the organization, routes under `(demo)`, and one entry in the navigation.
+A replacement module follows the same layout: its own migration with RLS, a folder under `src/demo/` with functions that take the user's client and the organization, routes under `(demo)`, and one entry in the navigation and one contribution to the assistant (tools, prompt rules and chat copy).
 
 ## Scripts
 

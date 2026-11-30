@@ -41,11 +41,19 @@ describe("paid statuses", () => {
 
 describe("private.plans", () => {
   it("matches the plans config", async () => {
-    const { rows } = await pgClient.query<{ id: string; seat_limit: number | null; rank: number }>(
-      "select id, seat_limit, rank from private.plans order by rank",
-    );
+    const { rows } = await pgClient.query<{
+      id: string;
+      seat_limit: number | null;
+      rank: number;
+      ai_message_limit: number;
+    }>("select id, seat_limit, rank, ai_message_limit from private.plans order by rank");
     const expected = (Object.keys(PLANS) as (keyof typeof PLANS)[])
-      .map((id) => ({ id, seat_limit: PLANS[id].seats, rank: planRank(id) }))
+      .map((id) => ({
+        id,
+        seat_limit: PLANS[id].seats,
+        rank: planRank(id),
+        ai_message_limit: PLANS[id].aiMessages,
+      }))
       .sort((a, b) => a.rank - b.rank);
     expect(rows).toEqual(expected);
   });

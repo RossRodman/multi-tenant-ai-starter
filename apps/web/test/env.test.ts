@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseServerEnv } from "../src/server/env";
+import { aiConfig, parseServerEnv } from "../src/server/env";
 
 const DEMO_KEY = "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
 
@@ -185,6 +185,12 @@ describe("billing settings", () => {
     ).toThrow(/SUPABASE_SECRET_KEY.*STRIPE_SECRET_KEY.*STRIPE_WEBHOOK_SECRET/s);
   });
 
+  it("fall back to the default model when ANTHROPIC_MODEL is blank", () => {
+    expect(parseServerEnv({ ...local, ANTHROPIC_MODEL: "" }, "development").anthropicModel).toBe(
+      "claude-opus-5-5",
+    );
+  });
+
   it("are read when present", () => {
     expect(parseServerEnv({ ...local, ...billing }, "development")).toMatchObject({
       supabaseSecretKey: "sb_secret_hosted",
@@ -215,5 +221,37 @@ describe("billing settings", () => {
     expect(() => parseServerEnv({ ...local, STRIPE_WEBHOOK_SECRET: "abc" }, "development")).toThrow(
       /STRIPE_WEBHOOK_SECRET/,
     );
+  });
+});
+
+describe("AI settings", () => {
+  const key = { ANTHROPIC_API_KEY: "sk-ant-test" };
+
+  it("may be missing", () => {
+    const env = parseServerEnv(local, "development");
+
+    expect(env).toMatchObject({
+      anthropicApiKey: undefined,
+      anthropicModel: "claude-opus-5-5",
+    });
+    expect(aiConfig(env)).toBeNull();
+  });
+
+  it("treat blank values as missing", () => {
+    const env = parseServerEnv({ ...local, ANTHROPIC_API_KEY: "" }, "development");
+
+    expect(aiConfig(env)).toBeNull();
+  });
+
+  it("are read when present", () => {
+    const env = parseServerEnv(
+      { ...local, ...key, ANTHROPIC_MODEL: "claude-sonnet-5-5" },
+      "development",
+    );
+
+    expect(aiConfig(env)).toEqual({
+      apiKey: "sk-ant-test",
+      model: "claude-sonnet-5-5",
+    });
   });
 });

@@ -23,7 +23,67 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "invitations": {
+            "assistant_proposals": {
+                  Row: {
+                    "confirm_label": string,"conversation_id": string,"created_at": string,"decided_at": string | null,"expires_at": string,"fields": NonNullable<Json>,"href": string | null,"id": string,"input": NonNullable<Json>,"status": string,"summary": string,"tool": string,"tool_use_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "confirm_label": string,"conversation_id": string,"created_at"?: string,"decided_at"?: string | null,"expires_at"?: string,"fields": NonNullable<Json>,"href"?: string | null,"id"?: string,"input": NonNullable<Json>,"status"?: string,"summary": string,"tool": string,"tool_use_id": string
+                  }
+                  Update: {
+                    "confirm_label"?: string,"conversation_id"?: string,"created_at"?: string,"decided_at"?: string | null,"expires_at"?: string,"fields"?: NonNullable<Json>,"href"?: string | null,"id"?: string,"input"?: NonNullable<Json>,"status"?: string,"summary"?: string,"tool"?: string,"tool_use_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assistant_proposals_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "conversations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"conversation_messages": {
+                  Row: {
+                    "activity": Json | null,"content": NonNullable<Json>,"conversation_id": string,"created_at": string,"id": number,"role": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activity"?: Json | null,"content": NonNullable<Json>,"conversation_id": string,"created_at"?: string,"id"?: never,"role": string
+                  }
+                  Update: {
+                    "activity"?: Json | null,"content"?: NonNullable<Json>,"conversation_id"?: string,"created_at"?: string,"id"?: never,"role"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conversation_messages_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "conversations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"conversations": {
+                  Row: {
+                    "created_at": string,"id": string,"organization_id": string,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"organization_id": string,"title": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"organization_id"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conversations_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"invitations": {
                   Row: {
                     "accepted_at": string | null,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"invited_by_email": string,"organization_id": string,"role": Database["public"]['Enums']["membership_role"]
                   }
@@ -126,11 +186,27 @@ isOneToOne: false
             "accept_invitation":
 { Args: { "invitation_id": string }; Returns: string
                            },
+"ai_usage_for":
+{ Args: { "organization_id": string }; Returns: {
+              "message_limit": number,"period": string,"used": number
+            }[]
+                           },
 "billing_customer_for_organization":
 { Args: { "organization_id": string }; Returns: string
                            },
 "billing_organization_for_customer":
 { Args: { "stripe_customer_id": string }; Returns: string
+                           },
+"cancel_proposal":
+{ Args: { "proposal_id": string }; Returns: boolean
+                           },
+"claim_proposal":
+{ Args: { "organization_id": string,"proposal_id": string }; Returns: {
+              "input": Json,"tool": string
+            }[]
+                           },
+"finish_proposal":
+{ Args: { "href"?: string,"proposal_id": string,"succeeded": boolean }; Returns: undefined
                            },
 "last_opened_organization":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -145,6 +221,9 @@ isOneToOne: false
 { Args: { "organization_id": string }; Returns: {
               "email": string,"joined_at": string,"name": string,"role": Database["public"]['Enums']["membership_role"],"user_id": string
             }[]
+                           },
+"reserve_ai_message":
+{ Args: { "organization_id": string }; Returns: number
                            },
 "sync_subscription":
 { Args: { "fetched_at": string,"subscription": Json }; Returns: boolean

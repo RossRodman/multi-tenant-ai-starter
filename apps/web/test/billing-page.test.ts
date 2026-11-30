@@ -8,6 +8,14 @@ const loadBillingAccount = vi.fn();
 const completeCheckout = vi.fn();
 const isBillingConfigured = vi.fn();
 
+const getAiUsage = vi.fn();
+const ai = vi.hoisted(() => ({ configured: true }));
+
+vi.mock("@/server/ai/usage", () => ({ getAiUsage }));
+vi.mock("@/server/env", () => ({
+  getServerEnv: () => ({}),
+  aiConfig: () => (ai.configured ? { apiKey: "key", model: "m", actionSecret: "s" } : null),
+}));
 vi.mock("@/server/session", () => ({ requireUser }));
 vi.mock("@/server/supabase/client", () => ({ getSupabase: () => Promise.resolve({}) }));
 vi.mock("@/server/organizations", () => ({ currentOrganization, getOrganization: vi.fn() }));
@@ -49,9 +57,11 @@ function render(searchParams: Record<string, string | string[]> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  ai.configured = true;
   requireUser.mockResolvedValue({ id: "user-1" });
   isBillingConfigured.mockReturnValue(true);
   getBilling.mockResolvedValue({ plan: "pro", subscription, seats });
+  getAiUsage.mockResolvedValue({ used: 12, limit: 1000, resetsOn: new Date("2026-12-01") });
   loadBillingAccount.mockResolvedValue({
     email: "billing@acme.test",
     card: { brand: "visa", last4: "4242", expMonth: 8, expYear: 2028 },
@@ -75,6 +85,7 @@ describe("billing page", () => {
     const html = await render();
 
     expect(html).toContain("Visa ending 4242");
+    expect(html).toContain("12 / 1,000 this month");
     expect(html).toContain("billing@acme.test");
     expect(html).toContain("https://pay.stripe.test/in_1.pdf");
     expect(html).toContain("Only owners can change the plan or payment details.");
@@ -82,6 +93,25 @@ describe("billing page", () => {
     for (const label of ["Manage in Stripe", "Update payment method", "Change email", "Upgrade"]) {
       expect(html).not.toContain(label);
     }
+  });
+
+  it("still renders when the AI usage cannot be loaded", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    currentOrganization.mockResolvedValue({ ...organization, role: "admin" });
+    getAiUsage.mockRejectedValue(new Error("down"));
+
+    const html = await render();
+
+    expect(html).toContain("Visa ending 4242");
+    expect(html).not.toContain("this month");
+  });
+
+  it("hides the AI row when the assistant is not configured", async () => {
+    currentOrganization.mockResolvedValue({ ...organization, role: "admin" });
+    ai.configured = false;
+
+    expect(await render()).not.toContain("this month");
+    expect(getAiUsage).not.toHaveBeenCalled();
   });
 
   it("gives an owner the actions", async () => {

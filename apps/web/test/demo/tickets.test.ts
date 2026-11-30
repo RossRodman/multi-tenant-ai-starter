@@ -12,10 +12,10 @@ import {
 } from "../../src/demo/tickets";
 import type { TicketScope } from "../../src/demo/tickets";
 import { parseFilter } from "../../src/demo/tickets/paths";
-import { ticketFixtures } from "./setup";
-import type { User } from "./setup";
+import { orgFixtures } from "../fixtures";
+import type { User } from "../fixtures";
 
-const { newUser, newOrg, leave } = ticketFixtures();
+const { newUser, newOrg, leave } = orgFixtures();
 
 let owner: User;
 let admin: User;
@@ -40,10 +40,12 @@ beforeAll(async () => {
     newUser("tm-admin"),
     newUser("tm-member", "Maria Member"),
   ]);
-  orgId = await newOrg(owner, [
-    [admin, "admin"],
-    [member, "member"],
-  ]);
+  orgId = (
+    await newOrg(owner, [
+      [admin, "admin"],
+      [member, "member"],
+    ])
+  ).id;
 });
 
 describe("tickets module", () => {
@@ -69,7 +71,7 @@ describe("tickets module", () => {
 
   it("returns null for missing, foreign and malformed ids", async () => {
     const outsider = await newUser("tm-outsider");
-    const foreignOrg = await newOrg(outsider);
+    const foreignOrg = (await newOrg(outsider)).id;
     const { id } = await created(scopeOf(outsider, "owner", foreignOrg), {
       title: "Foreign",
       body: "",
@@ -115,7 +117,7 @@ describe("tickets module", () => {
 
   it("filters by status, searches with stemming and paginates", async () => {
     const searcher = await newUser("tm-search");
-    const org = await newOrg(searcher);
+    const org = (await newOrg(searcher)).id;
     const scope = scopeOf(searcher, "owner", org);
     const { id: closedId } = await created(scope, {
       title: "Wrong VAT on invoices",
@@ -153,7 +155,7 @@ describe("tickets module", () => {
 
   it("shows a member who left as a former member", async () => {
     const leaver = await newUser("tm-leaver", "Lee Leaver");
-    const leftOrg = await newOrg(owner, [[leaver, "member"]]);
+    const leftOrg = (await newOrg(owner, [[leaver, "member"]])).id;
     const { id } = await created(scopeOf(leaver, "member", leftOrg), {
       title: "Left",
       body: "",

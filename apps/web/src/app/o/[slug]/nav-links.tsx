@@ -28,6 +28,9 @@ function Icon({ children }: { children: ReactNode }) {
 
 const icons = {
   overview: <path d="M3 9l7-6 7 6v8a1 1 0 01-1 1h-3v-5H7v5H4a1 1 0 01-1-1z" />,
+  assistant: (
+    <path d="M10 2.5l1.6 4.4 4.4 1.6-4.4 1.6L10 14.5l-1.6-4.4L4 8.5l4.4-1.6zM15.5 13.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" />
+  ),
   members: (
     <>
       <circle cx="8" cy="7" r="3" />
@@ -53,6 +56,7 @@ export function NavLinks({ slug, showSettings }: { slug: string; showSettings: b
   const base = `/o/${slug}`;
   const links = [
     { href: base, label: "Overview", icon: icons.overview },
+    { href: `${base}/assistant`, label: "Assistant", icon: icons.assistant },
     ...demoNavLinks(base),
     { href: `${base}/members`, label: "Members", icon: icons.members },
     ...(showSettings

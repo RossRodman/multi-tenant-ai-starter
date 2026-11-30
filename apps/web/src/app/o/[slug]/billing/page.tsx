@@ -10,6 +10,8 @@ import { money } from "@/lib/billing";
 import { formatDate } from "@/lib/format";
 import { canManage } from "@/lib/roles";
 import { cn } from "@/lib/utils";
+import { getAiUsage } from "@/server/ai/usage";
+import { aiConfig, getServerEnv } from "@/server/env";
 import {
   completeCheckout,
   getBilling,
@@ -96,8 +98,17 @@ export default async function BillingPage({
     redirect(billingHref);
   }
 
-  const [billing, account] = await Promise.all([
-    getBilling(await getSupabase(), organization.id),
+  const client = await getSupabase();
+  const [billing, aiUsage, account] = await Promise.all([
+    getBilling(client, organization.id),
+    aiConfig(getServerEnv())
+      ? getAiUsage(client, organization.id).catch((error: unknown) => {
+          console.error("AI usage failed", {
+            error: error instanceof Error ? error.message : "unknown",
+          });
+          return null;
+        })
+      : null,
     configured
       ? loadBillingAccount(organization.id).catch((error: unknown) => {
           console.error("Billing account failed", {
@@ -237,6 +248,15 @@ export default async function BillingPage({
                 </div>
               ) : null}
             </div>
+            {aiUsage ? (
+              <div className="flex justify-between border-t border-input pt-4 text-sm">
+                <span className="font-semibold">AI messages</span>
+                <span className="text-muted-foreground">
+                  {aiUsage.used.toLocaleString("en")} / {aiUsage.limit.toLocaleString("en")} this
+                  month
+                </span>
+              </div>
+            ) : null}
           </section>
 
           <PlanCards

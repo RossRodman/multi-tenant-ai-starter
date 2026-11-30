@@ -12,6 +12,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@repo/ai": "workspace:*",
     "@repo/billing": "workspace:*",
     "@repo/db": "workspace:*",
     "class-variance-authority": "^0.7.1",

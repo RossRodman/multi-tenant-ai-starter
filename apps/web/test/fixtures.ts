@@ -1,13 +1,13 @@
 import pg from "pg";
 import { afterAll, beforeAll } from "vitest";
 
-import { createOrganization } from "../../src/server/organizations";
-import { env } from "../env";
-import { createAdminClient, createUser } from "../harness";
+import { createOrganization } from "../src/server/organizations";
+import { env } from "./env";
+import { createAdminClient, createUser } from "./harness";
 
 export type User = Awaited<ReturnType<typeof createUser>>;
 
-export function ticketFixtures() {
+export function orgFixtures() {
   const db = new pg.Client({ connectionString: env.dbUrl });
   const users: User[] = [];
   const orgIds: string[] = [];
@@ -29,8 +29,8 @@ export function ticketFixtures() {
   }
 
   async function newOrg(owner: User, members: [User, "admin" | "member"][] = []) {
-    const slug = `tickets-${crypto.randomUUID().slice(0, 8)}`;
-    await createOrganization(owner.client, { name: "Tickets", slug });
+    const slug = `org-${crypto.randomUUID().slice(0, 8)}`;
+    await createOrganization(owner.client, { name: "Test org", slug });
     const { rows } = await db.query<{ id: string }>(
       "select id from public.organizations where slug = $1",
       [slug],
@@ -41,7 +41,7 @@ export function ticketFixtures() {
     for (const [user, role] of members) {
       await db.query("insert into public.memberships values ($1, $2, $3)", [id, user.id, role]);
     }
-    return id;
+    return { id, slug };
   }
 
   async function leave(organizationId: string, user: User) {

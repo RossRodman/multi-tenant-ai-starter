@@ -7,6 +7,7 @@ const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 // was built with local values.
 const SUPABASE_CLI_DEMO_KEY = "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
 
+const DEFAULT_ANTHROPIC_MODEL = "claude-opus-5-5";
 const DEV_SMTP_URL = "smtp://127.0.0.1:54325";
 const DEV_MAIL_FROM = "Multi-tenant AI Starter <no-reply@localhost>";
 const MAIL_FROM_PATTERN =
@@ -33,6 +34,8 @@ const stripeWebhookSecret = z.string().regex(/^whsec_\S+$/, {
   error: "must be a Stripe webhook signing secret (whsec_)",
 });
 
+const anthropicApiKey = z.string().min(1);
+
 const buildSchema = (production: boolean) =>
   z.object({
     SMTP_URL: production ? smtpUrl : smtpUrl.default(DEV_SMTP_URL),
@@ -58,6 +61,10 @@ const buildSchema = (production: boolean) =>
       .regex(/^[1-9]\d*$/, { error: "must be a positive integer" })
       .default("1")
       .transform(Number),
+    ANTHROPIC_API_KEY: optionalSecret(anthropicApiKey),
+    ANTHROPIC_MODEL: optionalSecret(z.string().min(1)).transform(
+      (model) => model ?? DEFAULT_ANTHROPIC_MODEL,
+    ),
   });
 
 export interface ServerEnv {
@@ -71,6 +78,8 @@ export interface ServerEnv {
   supabaseSecretKey: string | undefined;
   stripeSecretKey: string | undefined;
   stripeWebhookSecret: string | undefined;
+  anthropicApiKey: string | undefined;
+  anthropicModel: string;
 }
 
 const isLoopback = (url: string) => LOOPBACK_HOSTS.has(new URL(url).hostname);
@@ -112,6 +121,8 @@ export function parseServerEnv(
     supabaseSecretKey: env.SUPABASE_SECRET_KEY,
     stripeSecretKey: env.STRIPE_SECRET_KEY,
     stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET,
+    anthropicApiKey: env.ANTHROPIC_API_KEY,
+    anthropicModel: env.ANTHROPIC_MODEL,
   };
 }
 
@@ -119,6 +130,16 @@ export const billingConfigured = (env: ServerEnv) =>
   env.supabaseSecretKey !== undefined &&
   env.stripeSecretKey !== undefined &&
   env.stripeWebhookSecret !== undefined;
+
+export interface AiConfig {
+  apiKey: string;
+  model: string;
+}
+
+export function aiConfig(env: ServerEnv): AiConfig | null {
+  if (env.anthropicApiKey === undefined) return null;
+  return { apiKey: env.anthropicApiKey, model: env.anthropicModel };
+}
 
 let cached: ServerEnv | undefined;
 
@@ -135,6 +156,8 @@ export function getServerEnv(): ServerEnv {
       SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
       STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
       STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
+      ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+      ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL,
     },
     process.env.NODE_ENV,
   );
