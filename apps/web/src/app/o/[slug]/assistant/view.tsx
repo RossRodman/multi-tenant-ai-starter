@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { EmptyState } from "@/components/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
 import type { TranscriptItem } from "@/lib/assistant-transcript";
@@ -21,10 +22,10 @@ import { Chat } from "./chat";
 
 function Locked({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex max-w-xl flex-col gap-4 rounded-2xl border border-dashed border-foreground/25 bg-background px-6 py-12">
+    <EmptyState className="flex max-w-xl flex-col gap-4 py-12">
       <h1 className="text-xl font-bold">{title}</h1>
       <div className="flex flex-col gap-4 leading-relaxed text-muted-foreground">{children}</div>
-    </section>
+    </EmptyState>
   );
 }
 

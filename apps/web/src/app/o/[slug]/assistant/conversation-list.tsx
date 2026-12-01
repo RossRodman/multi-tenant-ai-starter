@@ -5,6 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useSyncExternalStore, useTransition } from "react";
 
+import { PanelIcon } from "@/components/icons/panel-icon";
+import { PlusIcon } from "@/components/icons/plus-icon";
+import { TrashIcon } from "@/components/icons/trash-icon";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -19,33 +22,6 @@ import type { ConversationSummary } from "@/lib/assistant-conversations";
 import { cn } from "@/lib/utils";
 
 import { deleteConversation } from "./actions";
-
-const PanelIcon = () => (
-  <svg
-    viewBox="0 0 16 16"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    aria-hidden
-    className="size-4"
-  >
-    <rect x="2" y="3" width="12" height="10" rx="2" />
-    <path d="M6 3v10" />
-  </svg>
-);
-
-const PlusIcon = () => (
-  <svg
-    viewBox="0 0 16 16"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.75"
-    aria-hidden
-    className="size-4"
-  >
-    <path d="M8 3v10M3 8h10" strokeLinecap="round" />
-  </svg>
-);
 
 const subscribe = () => () => undefined;
 
@@ -99,7 +75,7 @@ function List({
           }}
           className={cn(buttonVariants(), "min-w-0 flex-1 gap-2")}
         >
-          <PlusIcon />
+          <PlusIcon strokeWidth={1.75} className="size-4" />
           New chat
         </Link>
         {onCollapse ? (
@@ -107,9 +83,9 @@ function List({
             type="button"
             aria-label="Hide chats"
             onClick={onCollapse}
-            className="flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-input hover:bg-foreground/5"
+            className="flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-input hover:bg-hover"
           >
-            <PanelIcon />
+            <PanelIcon className="size-4" />
           </button>
         ) : null}
       </div>
@@ -130,7 +106,7 @@ function List({
                     onClick={onNavigate}
                     aria-current={pathname === href ? "page" : undefined}
                     className={cn(
-                      "flex flex-col rounded-lg px-2.5 py-1.5 pr-9 hover:bg-foreground/5",
+                      "flex flex-col rounded-lg px-2.5 py-1.5 pr-9 hover:bg-hover",
                       pathname === href && "bg-accent text-accent-foreground hover:bg-accent",
                     )}
                   >
@@ -143,22 +119,9 @@ function List({
                     onClick={() => {
                       if (conversation) setPending(conversation);
                     }}
-                    className="absolute top-1/2 right-1.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-foreground/10 focus-visible:opacity-100 pointer-coarse:opacity-100"
+                    className="absolute top-1/2 right-1.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-hover focus-visible:opacity-100 pointer-coarse:opacity-100"
                   >
-                    <svg
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      aria-hidden
-                      className="size-4"
-                    >
-                      <path
-                        d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.6 8h6.8l.6-8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
+                    <TrashIcon className="size-4" />
                   </button>
                 </div>
               );
@@ -246,22 +209,22 @@ export function ConversationNav({
             onClick={() => {
               onOpenChange?.(true);
             }}
-            className="flex size-9 items-center justify-center rounded-lg border border-input hover:bg-foreground/5"
+            className="flex size-9 items-center justify-center rounded-lg border border-input hover:bg-hover"
           >
-            <PanelIcon />
+            <PanelIcon className="size-4" />
           </button>
           <Link
             href={`/o/${slug}/assistant` as Route}
             aria-label="New chat"
             onClick={onNewChat}
-            className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
+            className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground hover:bg-primary-hover"
           >
-            <PlusIcon />
+            <PlusIcon strokeWidth={1.75} className="size-4" />
           </Link>
         </div>
       )}
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger className="h-9 self-start rounded-lg border border-input bg-background px-4 text-sm font-medium hover:bg-foreground/5 md:hidden">
+        <SheetTrigger className="h-9 self-start rounded-lg border border-input bg-background px-4 text-sm font-medium hover:bg-hover md:hidden">
           Chats
         </SheetTrigger>
         <SheetContent className="gap-4 p-4">

@@ -3,6 +3,7 @@
 import type { MembershipRole } from "@repo/db";
 import { useRef, useState } from "react";
 
+import { DotsIcon } from "@/components/icons/dots-icon";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -58,20 +59,9 @@ export function MemberMenu({
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={`Actions for ${email}`}
-          className="ml-auto flex size-9 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring"
+          className="ml-auto flex size-9 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <svg
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            aria-hidden
-            className="size-[18px]"
-          >
-            <circle cx="4.5" cy="10" r="1" />
-            <circle cx="10" cy="10" r="1" />
-            <circle cx="15.5" cy="10" r="1" />
-          </svg>
+          <DotsIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-52">
           {roles.length > 0 ? (

@@ -17,7 +17,7 @@ function SheetContent({
 }: ComponentProps<typeof DialogPrimitive.Content>) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-foreground/30" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-overlay/30" />
       <DialogPrimitive.Content
         aria-describedby={undefined}
         className={cn(

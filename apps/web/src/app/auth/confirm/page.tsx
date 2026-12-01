@@ -50,7 +50,7 @@ export default async function ConfirmPage({
             <Alert variant="destructive">
               {errorMessages[params.error === "rate_limited" ? "rate_limited" : "invalid_link"]}
             </Alert>
-            <Link href="/sign-in" className="text-sm text-ring underline-offset-4 hover:underline">
+            <Link href="/sign-in" className="text-sm text-link underline-offset-4 hover:underline">
               Request a new link
             </Link>
           </>

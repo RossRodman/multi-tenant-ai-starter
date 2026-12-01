@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { SubmitButton } from "@/app/(auth)/auth-ui";
+import { SlugPrefix } from "@/components/slug-prefix";
 import { Alert } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -59,12 +60,7 @@ export function SlugForm({ slug }: { slug: string }) {
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="new-slug">Slug</Label>
         <div className="group flex">
-          <span
-            aria-hidden
-            className="flex items-center rounded-l-md border border-r-0 border-input bg-foreground/5 px-3 text-muted-foreground group-has-[input[aria-invalid=true]]:border-destructive"
-          >
-            …/o/
-          </span>
+          <SlugPrefix>…/o/</SlugPrefix>
           <Input
             id="new-slug"
             name="new_slug"

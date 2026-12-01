@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 
+import { ChevronDownIcon } from "@/components/icons/chevron-down-icon";
 import { cn } from "@/lib/utils";
 
 function NativeSelect({ className, ...props }: ComponentProps<"select">) {
@@ -12,16 +13,7 @@ function NativeSelect({ className, ...props }: ComponentProps<"select">) {
         )}
         {...props}
       />
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        aria-hidden
-        className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
-      >
-        <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" />
     </span>
   );
 }

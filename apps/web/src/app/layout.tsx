@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Multi-tenant AI Starter",
+  title: "Tenantry",
   description: "Multi-tenant SaaS starter.",
 };
 

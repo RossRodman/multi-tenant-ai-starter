@@ -1,1 +1,1 @@
-export const APP_NAME = "Multi-tenant AI Starter";
+export const APP_NAME = "Tenantry";

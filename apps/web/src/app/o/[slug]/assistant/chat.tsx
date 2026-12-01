@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 
+import { Card } from "@/components/card";
+import { SendIcon } from "@/components/icons/send-icon";
 import { LOW_MESSAGES_NOTICE, MAX_MESSAGE_CHARS } from "@/lib/assistant";
 import type { AssistantCopy } from "@/lib/assistant";
 import { decodeEvents, readRefusal } from "@/lib/assistant-protocol";
@@ -136,7 +138,7 @@ export function Chat({
 
   return (
     <div className="flex h-full flex-col">
-      <section className="flex min-h-0 flex-1 flex-col gap-4 rounded-[14px] border border-input bg-background p-5 md:p-7">
+      <Card className="flex min-h-0 flex-1 flex-col gap-4 p-5 md:p-7">
         <div
           ref={scroller}
           onScroll={(event) => {
@@ -169,7 +171,7 @@ export function Chat({
                   type="button"
                   disabled={busy || locked}
                   onClick={() => void send(starter)}
-                  className="rounded-full border border-input bg-background px-3.5 py-1.5 text-sm hover:bg-foreground/5 disabled:opacity-60"
+                  className="rounded-full border border-input bg-background px-3.5 py-1.5 text-sm hover:bg-hover disabled:opacity-60"
                 >
                   {starter}
                 </button>
@@ -199,22 +201,9 @@ export function Chat({
                   type="submit"
                   aria-label="Send"
                   disabled={busy || locked || draft.trim() === ""}
-                  className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
                 >
-                  <svg
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    aria-hidden
-                    className="size-[18px]"
-                  >
-                    <path
-                      d="M17 3L9 11M17 3l-5 14-3-6-6-3 14-5z"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                  <SendIcon />
                 </button>
               </div>
               <div className="flex items-center justify-between gap-3 text-[13px] text-muted-foreground">
@@ -231,7 +220,7 @@ export function Chat({
             </form>
           </div>
         </div>
-      </section>
+      </Card>
     </div>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
 
+import { TextLink } from "@/components/text-link";
 import { Field, Feedback, SubmitButton } from "../auth-ui";
 import { signInAction } from "../actions";
 import { initialState } from "../form-state";
@@ -15,7 +15,8 @@ export function SignInForm({ next }: { next: string }) {
       <Feedback state={state} />
       <input type="hidden" name="next" value={next} />
       <Field
-        label="Email"
+        label="Work email"
+        placeholder="you@company.com"
         name="email"
         type="email"
         autoComplete="email"
@@ -30,22 +31,31 @@ export function SignInForm({ next }: { next: string }) {
         autoComplete="current-password"
         error={state.fieldErrors?.password}
         action={
-          <Link
-            href="/forgot-password"
-            className="text-sm text-ring underline-offset-4 hover:underline"
-          >
-            Forgot?
-          </Link>
+          <TextLink href="/forgot-password" className="text-sm">
+            Forgot password?
+          </TextLink>
         }
       />
-      <SubmitButton name="intent" value="password" pendingLabel="Signing in...">
-        Sign in
+      <SubmitButton name="intent" value="password" pendingLabel="Logging in...">
+        Log in
       </SubmitButton>
-      <SubmitButton variant="link" name="intent" value="magic-link" formNoValidate>
-        Email me a sign-in link
+      <SubmitButton
+        variant="link"
+        name="intent"
+        value="magic-link"
+        formNoValidate
+        className="self-center text-[15px] font-semibold"
+      >
+        Email me a magic link instead
       </SubmitButton>
       {state.error === "email_not_confirmed" ? (
-        <SubmitButton variant="link" name="intent" value="resend" formNoValidate>
+        <SubmitButton
+          variant="link"
+          name="intent"
+          value="resend"
+          formNoValidate
+          className="self-center text-[15px] font-semibold"
+        >
           Resend confirmation email
         </SubmitButton>
       ) : null}

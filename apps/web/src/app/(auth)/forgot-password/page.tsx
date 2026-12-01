@@ -1,5 +1,5 @@
-import Link from "next/link";
-
+import { AuthCard, AuthCardHeader } from "@/components/auth-card";
+import { TextLink } from "@/components/text-link";
 import { redirectIfSignedIn } from "@/server/session";
 
 import { ForgotPasswordForm } from "./forgot-password-form";
@@ -8,14 +8,16 @@ export default async function ForgotPasswordPage() {
   await redirectIfSignedIn();
 
   return (
-    <>
-      <h1 className="text-[1.75rem] leading-tight font-semibold">Reset your password</h1>
+    <AuthCard>
+      <AuthCardHeader
+        icon
+        title="Reset your password"
+        description="Enter your email and we will send you a link to choose a new password."
+      />
       <ForgotPasswordForm />
-      <p className="text-sm text-muted-foreground">
-        <Link href="/sign-in" className="text-ring underline-offset-4 hover:underline">
-          Back to sign in
-        </Link>
+      <p className="text-center text-sm">
+        <TextLink href="/sign-in">Back to log in</TextLink>
       </p>
-    </>
+    </AuthCard>
   );
 }

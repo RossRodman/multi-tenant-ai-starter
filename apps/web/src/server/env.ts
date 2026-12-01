@@ -9,7 +9,7 @@ const SUPABASE_CLI_DEMO_KEY = "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
 
 const DEFAULT_ANTHROPIC_MODEL = "claude-opus-5-5";
 const DEV_SMTP_URL = "smtp://127.0.0.1:54325";
-const DEV_MAIL_FROM = "Multi-tenant AI Starter <no-reply@localhost>";
+const DEV_MAIL_FROM = "Tenantry <no-reply@localhost>";
 const MAIL_FROM_PATTERN =
   /^(?:[^<>"@,;:()\r\n]+<([^<>\s@,;:()]+@[^<>\s@,;:()]+)>|([^<>"\s@,;:()]+@[^<>\s@,;:()]+))$/;
 

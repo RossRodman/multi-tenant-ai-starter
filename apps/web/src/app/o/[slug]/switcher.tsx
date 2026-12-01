@@ -6,6 +6,9 @@ import type { Route } from "next";
 import type { MembershipRole } from "@repo/db";
 
 import { OrganizationAvatar } from "@/components/avatar";
+import { CheckIcon } from "@/components/icons/check-icon";
+import { ChevronsUpDownIcon } from "@/components/icons/chevrons-up-down-icon";
+import { PlusIcon } from "@/components/icons/plus-icon";
 import { memberCountLabel } from "@/lib/format";
 import { roleLabel } from "@/lib/roles";
 import {
@@ -34,22 +37,13 @@ export function OrganizationSwitcher({
 }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-input bg-background p-2 text-left outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring">
+      <DropdownMenuTrigger className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-input bg-background p-2 text-left outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring">
         <OrganizationAvatar name={current.name} />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm font-semibold">{current.name}</span>
           <span className="text-xs text-muted-foreground">{roleLabel(current.role)}</span>
         </span>
-        <svg
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          aria-hidden
-          className="size-4 shrink-0 text-muted-foreground"
-        >
-          <path d="m6 8 4-4 4 4M6 12l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <ChevronsUpDownIcon className="size-4 text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         <DropdownMenuLabel>Organizations</DropdownMenuLabel>
@@ -64,17 +58,11 @@ export function OrganizationSwitcher({
                 </span>
               </span>
               {organization.slug === current.slug ? (
-                <svg
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
+                <CheckIcon
                   aria-label="Current organization"
                   role="img"
-                  className="size-4 shrink-0 text-primary"
-                >
-                  <path d="m3.5 8.5 3 3 6-6.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                  className="size-4 text-link"
+                />
               ) : null}
             </Link>
           </DropdownMenuItem>
@@ -87,16 +75,7 @@ export function OrganizationSwitcher({
         ) : null}
         <DropdownMenuItem asChild>
           <Link href="/app/new">
-            <svg
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              aria-hidden
-              className="size-4"
-            >
-              <path d="M8 3.5v9M3.5 8h9" strokeLinecap="round" />
-            </svg>
+            <PlusIcon className="size-4" />
             Create organization
           </Link>
         </DropdownMenuItem>

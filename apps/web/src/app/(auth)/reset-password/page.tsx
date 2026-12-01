@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { AuthCard, AuthCardHeader } from "@/components/auth-card";
 import { DEFAULT_NEXT, isRecoverySession } from "@/server/auth";
 import { currentUser } from "@/server/session";
 import { getRecoveryMarker } from "@/server/supabase/recovery";
@@ -12,9 +13,13 @@ export default async function ResetPasswordPage() {
   if (!isRecoverySession(user, await getRecoveryMarker())) redirect(DEFAULT_NEXT);
 
   return (
-    <>
-      <h1 className="text-[1.75rem] leading-tight font-semibold">Set a new password</h1>
+    <AuthCard>
+      <AuthCardHeader
+        icon
+        title="Set a new password"
+        description="Choose a password you have not used before."
+      />
       <ResetPasswordForm />
-    </>
+    </AuthCard>
   );
 }
