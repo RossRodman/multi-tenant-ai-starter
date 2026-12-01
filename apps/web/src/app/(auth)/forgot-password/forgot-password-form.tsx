@@ -13,7 +13,8 @@ export function ForgotPasswordForm() {
     <form action={action} className="flex flex-col gap-4">
       <Feedback state={state} />
       <Field
-        label="Email"
+        label="Work email"
+        placeholder="you@company.com"
         name="email"
         type="email"
         autoComplete="email"

@@ -5,6 +5,7 @@ import type { BillingInterval, PaidPlanId, PlanId } from "@repo/billing/plans";
 import { useState } from "react";
 
 import { SubmitButton } from "@/app/(auth)/auth-ui";
+import { CheckIcon } from "@/components/icons/check-icon";
 import { buttonVariants } from "@/components/ui/button";
 import { money, planFeatures, planPrice } from "@/lib/billing";
 import { cn } from "@/lib/utils";
@@ -15,20 +16,7 @@ const PLAN_IDS = ["free", "pro", "team"] as const satisfies readonly PlanId[];
 const BUTTON = "h-10 w-full text-[15px] font-semibold";
 
 function Check() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-      className="mt-0.5 size-4 shrink-0 text-primary"
-    >
-      <path d="m3.5 8.5 3 3 6-7" />
-    </svg>
-  );
+  return <CheckIcon strokeWidth={1.8} className="mt-0.5 size-4 text-link" />;
 }
 
 export function PlanCards({
@@ -115,7 +103,7 @@ export function PlanCards({
               className={cn(
                 "flex min-h-11 items-center justify-center rounded-[10px] border px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 interval === value
-                  ? "border-primary bg-accent font-semibold text-accent-foreground"
+                  ? "border-ring bg-accent font-semibold text-accent-foreground"
                   : "border-input bg-background font-medium",
               )}
             >
@@ -133,7 +121,7 @@ export function PlanCards({
               key={plan}
               className={cn(
                 "flex min-w-0 flex-[1_1_12rem] flex-col gap-3.5 rounded-[14px] bg-background p-6",
-                isCurrent ? "border-2 border-primary p-[23px]" : "border border-input",
+                isCurrent ? "border-2 border-ring p-[23px]" : "border border-input",
               )}
             >
               <div className="flex items-center justify-between gap-2">

@@ -7,7 +7,7 @@ vi.mock("nodemailer", () => ({ createTransport }));
 vi.mock("@/server/env", () => ({
   getServerEnv: () => ({
     smtpUrl: "smtp://127.0.0.1:25",
-    mailFrom: "Multi-tenant AI Starter <no-reply@localhost>",
+    mailFrom: "Tenantry <no-reply@localhost>",
   }),
 }));
 
@@ -25,7 +25,7 @@ describe("sendMail", () => {
     expect(await sendMail(mail)).toEqual({ ok: true });
     expect(await sendMail(mail)).toEqual({ ok: true });
     expect(sendMailMock).toHaveBeenCalledWith({
-      from: "Multi-tenant AI Starter <no-reply@localhost>",
+      from: "Tenantry <no-reply@localhost>",
       ...mail,
     });
     expect(createTransport).toHaveBeenCalledTimes(1);

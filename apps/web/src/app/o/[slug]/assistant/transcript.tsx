@@ -2,6 +2,8 @@ import type { CardState } from "@repo/ai";
 import Link from "next/link";
 import type { Route } from "next";
 
+import { DatabaseIcon } from "@/components/icons/database-icon";
+import { SparklesIcon } from "@/components/icons/sparkles-icon";
 import type { TranscriptItem } from "@/lib/assistant-transcript";
 import { cn } from "@/lib/utils";
 
@@ -21,10 +23,7 @@ export function AssistantAvatar() {
       aria-hidden
       className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-primary text-primary-foreground"
     >
-      <svg viewBox="0 0 16 16" fill="currentColor" className="size-4">
-        <path d="M8 1.5l1.4 3.9 3.9 1.4-3.9 1.4L8 12.1 6.6 8.2 2.7 6.8l3.9-1.4L8 1.5z" />
-        <path d="M12.5 10.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6.6-1.6z" />
-      </svg>
+      <SparklesIcon className="size-4" />
     </span>
   );
 }
@@ -61,17 +60,7 @@ export function Transcript({
           ) : null}
           {item.kind === "activity" ? (
             <p className="inline-flex items-center gap-1.5 self-start rounded-lg border border-input px-2.5 py-1 text-xs font-medium text-muted-foreground">
-              <svg
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                aria-hidden
-                className="size-3.5"
-              >
-                <ellipse cx="8" cy="4" rx="5" ry="2" />
-                <path d="M3 4v4c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8v4c0 1.1 2.2 2 5 2s5-.9 5-2V8" />
-              </svg>
+              <DatabaseIcon className="size-3.5" />
               {item.label}
             </p>
           ) : null}
@@ -81,7 +70,7 @@ export function Transcript({
                 <li key={at} className="border-t border-input first:border-t-0">
                   <Link
                     href={row.href as Route}
-                    className="flex flex-wrap items-baseline gap-x-2 py-2 hover:bg-foreground/5"
+                    className="flex flex-wrap items-baseline gap-x-2 py-2 hover:bg-hover"
                   >
                     <span className="font-semibold">{row.title}</span>
                     <span className="text-muted-foreground">{row.detail}</span>
@@ -123,7 +112,7 @@ export function Transcript({
                     type="button"
                     disabled={item.status === "confirming"}
                     onClick={() => onConfirm?.(index)}
-                    className="h-9 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+                    className="h-9 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
                   >
                     {item.confirmLabel}
                   </button>
@@ -131,7 +120,7 @@ export function Transcript({
                     type="button"
                     disabled={item.status === "confirming"}
                     onClick={() => onCancel?.(index)}
-                    className="h-9 rounded-lg border border-input bg-background px-4 text-sm font-medium hover:bg-foreground/5 disabled:opacity-60"
+                    className="h-9 rounded-lg border border-input bg-background px-4 text-sm font-medium hover:bg-hover disabled:opacity-60"
                   >
                     Cancel
                   </button>
@@ -144,7 +133,7 @@ export function Transcript({
                   {item.status === "done" && item.href ? (
                     <Link
                       href={item.href as Route}
-                      className="font-semibold text-ring underline-offset-4 hover:underline"
+                      className="font-semibold text-link underline-offset-4 hover:underline"
                     >
                       {linkLabel}
                     </Link>

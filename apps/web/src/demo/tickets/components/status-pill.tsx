@@ -1,20 +1,14 @@
-import { cn } from "@/lib/utils";
+import { Pill } from "@/components/pill";
 
 import type { TicketStatus } from "../schemas";
 
 const TONES: Record<TicketStatus, string> = {
-  open: "bg-indigo-50 text-indigo-900 dark:bg-indigo-400/20 dark:text-indigo-200",
-  closed: "bg-foreground/6 text-foreground/80",
+  open: "bg-accent text-accent-foreground",
+  closed: "bg-hover text-chip",
 };
 
 const statusLabel = (status: TicketStatus) => (status === "open" ? "Open" : "Closed");
 
 export function StatusPill({ status }: { status: TicketStatus }) {
-  return (
-    <span
-      className={cn("inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold", TONES[status])}
-    >
-      {statusLabel(status)}
-    </span>
-  );
+  return <Pill className={TONES[status]}>{statusLabel(status)}</Pill>;
 }

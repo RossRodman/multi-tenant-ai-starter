@@ -18,7 +18,7 @@ export function ResetPasswordForm() {
       {state.error === "invalid_link" ? (
         <Link
           href="/forgot-password"
-          className="text-sm text-ring underline-offset-4 hover:underline"
+          className="text-sm text-link underline-offset-4 hover:underline"
         >
           Request a new link
         </Link>

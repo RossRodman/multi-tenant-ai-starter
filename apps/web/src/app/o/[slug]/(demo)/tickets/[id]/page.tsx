@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getTicket } from "@/demo/tickets";
 import type { Ticket } from "@/demo/tickets";
-import { Icon } from "@/demo/tickets/components/icon";
+import { Icon } from "@/components/icons/icon";
 import { StatusPill } from "@/demo/tickets/components/status-pill";
 import { TicketDialog } from "@/demo/tickets/components/ticket-dialog";
 import { TEXTAREA } from "@/demo/tickets/components/styles";

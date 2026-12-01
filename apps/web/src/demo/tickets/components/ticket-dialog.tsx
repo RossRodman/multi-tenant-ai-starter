@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ReactNode } from "react";
 
-import { Icon } from "./icon";
+import { Icon } from "@/components/icons/icon";
 
 export function TicketDialog({
   title,
@@ -28,9 +28,9 @@ export function TicketDialog({
       }}
     >
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-[rgb(20_23_31/0.48)] dark:bg-black/70" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-overlay/50" />
         <div className="pointer-events-none fixed inset-0 z-50 flex items-start justify-center overflow-y-auto px-6 pt-24 pb-6">
-          <DialogPrimitive.Content className="pointer-events-auto flex w-full max-w-[540px] flex-col gap-5 rounded-2xl border border-transparent bg-background p-7 shadow-[0_24px_64px_rgb(20_23_31/0.28)] outline-none dark:border-input dark:bg-muted">
+          <DialogPrimitive.Content className="pointer-events-auto flex w-full max-w-[540px] flex-col gap-5 rounded-2xl border border-transparent bg-background p-7 shadow-[0_24px_64px_rgb(16_16_15/0.28)] outline-none dark:border-input dark:bg-muted">
             <div className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-1.5">
                 <DialogPrimitive.Title className="text-xl font-bold">{title}</DialogPrimitive.Title>
@@ -40,7 +40,7 @@ export function TicketDialog({
               </div>
               <DialogPrimitive.Close
                 aria-label="Close"
-                className="-mt-1 -mr-1 flex size-9 shrink-0 items-center justify-center rounded-lg hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="-mt-1 -mr-1 flex size-9 shrink-0 items-center justify-center rounded-lg hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <Icon>
                   <path d="M5 5l10 10M15 5L5 15" />

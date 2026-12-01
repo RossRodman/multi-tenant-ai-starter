@@ -15,6 +15,7 @@ import { Alert } from "@/components/ui/alert";
 import type { SeatUsage } from "@/lib/billing";
 import { buttonVariants } from "@/components/ui/button";
 import { OnboardingCard } from "@/components/onboarding-card";
+import { HeaderSlot } from "@/components/page-shell";
 import { Stepper } from "@/components/stepper";
 
 export function TeamStep({
@@ -34,7 +35,9 @@ export function TeamStep({
   if (state.results) {
     return (
       <>
-        <Stepper current="Done" />
+        <HeaderSlot>
+          <Stepper current="Done" />
+        </HeaderSlot>
         <OnboardingCard title="You're all set">
           <InviteResults results={state.results} />
           <Link href={organizationHref} className={buttonVariants()}>
@@ -47,7 +50,9 @@ export function TeamStep({
 
   return (
     <>
-      <Stepper current="Team" />
+      <HeaderSlot>
+        <Stepper current="Team" />
+      </HeaderSlot>
       <OnboardingCard
         title="Invite your team"
         description="Add teammates now or skip this step and do it later."

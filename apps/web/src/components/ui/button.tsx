@@ -9,9 +9,10 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        outline: "border border-input bg-background hover:bg-foreground/5",
-        link: "h-auto w-auto justify-start p-0 text-sm font-normal text-ring underline-offset-4 hover:underline focus-visible:ring-offset-0",
+        default: "bg-primary text-primary-foreground hover:bg-primary-hover",
+        destructive: "bg-destructive-solid text-white hover:bg-destructive-solid/90",
+        outline: "border border-input bg-background hover:bg-hover",
+        link: "h-auto w-auto justify-start p-0 text-sm font-normal text-link underline-offset-4 hover:text-link-hover hover:underline focus-visible:ring-offset-0",
       },
     },
     defaultVariants: { variant: "default" },

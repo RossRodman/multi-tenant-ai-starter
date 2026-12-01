@@ -6,6 +6,9 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { UserAvatar } from "@/components/avatar";
+import { Card } from "@/components/card";
+import { EmptyState } from "@/components/empty-state";
+import { Th } from "@/components/table";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -15,23 +18,9 @@ import type { TicketFilter } from "../schemas";
 import { hasTickets, listTickets } from "../tickets";
 import type { Ticket, TicketScope } from "../tickets";
 import { Highlight } from "./highlight";
-import { Icon } from "./icon";
+import { Icon } from "@/components/icons/icon";
 import { StatusPill } from "./status-pill";
 import { TicketFilters } from "./ticket-filters";
-
-function Th({ children, className }: { children?: ReactNode; className?: string }) {
-  return (
-    <th
-      scope="col"
-      className={cn(
-        "border-b border-input px-4 py-2.5 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase",
-        className,
-      )}
-    >
-      {children}
-    </th>
-  );
-}
 
 function NewTicketLink({
   slug,
@@ -56,12 +45,12 @@ function NewTicketLink({
   );
 }
 
-function EmptyState({ slug, organization }: { slug: string; organization: string }) {
+function NoTickets({ slug, organization }: { slug: string; organization: string }) {
   return (
-    <section className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-foreground/25 bg-background px-6 py-16 text-center">
+    <EmptyState className="flex flex-col items-center gap-4 py-16 text-center">
       <span
         aria-hidden
-        className="flex size-14 items-center justify-center rounded-[14px] bg-indigo-50 text-indigo-700 dark:bg-indigo-400/20 dark:text-indigo-200"
+        className="flex size-14 items-center justify-center rounded-[14px] bg-accent-strong text-accent-foreground"
       >
         <Icon className="size-[26px]">
           <path d="M3 11l2-6h10l2 6v4a1 1 0 01-1 1H4a1 1 0 01-1-1z" />
@@ -83,7 +72,7 @@ function EmptyState({ slug, organization }: { slug: string; organization: string
           Ask the assistant
         </Link>
       </div>
-    </section>
+    </EmptyState>
   );
 }
 
@@ -99,7 +88,7 @@ function TicketRow({
   now: Date;
 }) {
   return (
-    <tr className="border-b border-foreground/8 last:border-b-0">
+    <tr className="border-b border-divider last:border-b-0">
       <td className="max-w-0 px-4 py-3">
         <Link href={href} scroll={false} className="block">
           <span className="block truncate font-semibold">
@@ -132,7 +121,7 @@ function TicketRow({
             href={href}
             scroll={false}
             aria-label={`Edit ${ticket.title}`}
-            className="ml-auto flex size-9 items-center justify-center rounded-lg hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="ml-auto flex size-9 items-center justify-center rounded-lg hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <Icon>
               <circle cx="4.5" cy="10" r="1" />
@@ -212,7 +201,7 @@ export async function TicketsView({
     return (
       <div className="flex max-w-6xl flex-col gap-6">
         {header}
-        <EmptyState slug={slug} organization={organization.name} />
+        <NoTickets slug={slug} organization={organization.name} />
       </div>
     );
   }
@@ -232,10 +221,7 @@ export async function TicketsView({
           for &ldquo;{filter.q}&rdquo;
         </p>
       ) : null}
-      <section
-        aria-label="Tickets"
-        className="overflow-hidden rounded-[14px] border border-input bg-background"
-      >
+      <Card aria-label="Tickets" className="overflow-hidden">
         {result.tickets.length === 0 ? (
           <p className="px-4 py-10 text-center text-muted-foreground">{emptyMessage(filter)}</p>
         ) : (
@@ -267,7 +253,7 @@ export async function TicketsView({
           </div>
         )}
         {result.total > 0 ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-foreground/8 px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-divider px-4 py-3">
             <span className="text-[13px] text-muted-foreground">
               Showing {result.tickets.length} of {result.total} {filter.q ? "results" : "tickets"}
             </span>
@@ -296,7 +282,7 @@ export async function TicketsView({
             ) : null}
           </div>
         ) : null}
-      </section>
+      </Card>
     </div>
   );
 }

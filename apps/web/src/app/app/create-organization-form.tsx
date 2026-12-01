@@ -1,12 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { flushSync } from "react-dom";
 
 import { OnboardingCard } from "@/components/onboarding-card";
+import { SlugPrefix } from "@/components/slug-prefix";
 import { Alert } from "@/components/ui/alert";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import { SLUG_MAX, SLUG_MIN, SLUG_PATTERN, toSlug } from "@/lib/slug";
 
 import { Field, SubmitButton } from "../(auth)/auth-ui";
@@ -22,7 +26,7 @@ function normalizeSlug(value: string) {
   return value.trim().toLowerCase();
 }
 
-export function CreateOrganizationForm({ title }: { title: string }) {
+export function CreateOrganizationForm({ title, host }: { title: string; host: string }) {
   const [state, action] = useActionState(createOrganizationAction, initialState);
   const [name, setName] = useState(state.values?.name ?? "");
   const [slug, setSlug] = useState(state.values?.slug ?? "");
@@ -36,10 +40,13 @@ export function CreateOrganizationForm({ title }: { title: string }) {
   }
 
   return (
-    <OnboardingCard title={title}>
+    <OnboardingCard
+      title={title}
+      description="An organization holds your team, projects and billing."
+    >
       <form action={action} className="flex flex-col gap-5">
         <Field
-          label="Name"
+          label="Organization name"
           name="name"
           placeholder="Acme, Inc."
           autoComplete="organization"
@@ -52,14 +59,9 @@ export function CreateOrganizationForm({ title }: { title: string }) {
           error={state.fieldErrors?.name}
         />
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="slug">Slug</Label>
+          <Label htmlFor="slug">Workspace URL</Label>
           <div className="group flex">
-            <span
-              aria-hidden
-              className="flex items-center rounded-l-md border border-r-0 border-input bg-foreground/5 px-3 text-muted-foreground group-has-[input[aria-invalid=true]]:border-destructive"
-            >
-              …/o/
-            </span>
+            <SlugPrefix>{host}/o/</SlugPrefix>
             <Input
               id="slug"
               name="slug"
@@ -89,11 +91,26 @@ export function CreateOrganizationForm({ title }: { title: string }) {
               {slugError}
             </p>
           ) : (
-            <p className="text-sm text-muted-foreground">Lowercase letters, numbers and dashes</p>
+            <p className="text-sm text-muted-foreground">
+              Lowercase letters, numbers and dashes. You can change this later in settings.
+            </p>
           )}
         </div>
         {state.error ? <Alert variant="destructive">{errorMessages[state.error]}</Alert> : null}
-        <SubmitButton pendingLabel="Creating...">Create organization</SubmitButton>
+        <div className="flex gap-2">
+          <Link
+            href="/app"
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "h-11 w-auto rounded-[10px] px-5 text-[15px] font-semibold",
+            )}
+          >
+            Back
+          </Link>
+          <SubmitButton pendingLabel="Creating..." className="flex-1">
+            Create organization
+          </SubmitButton>
+        </div>
       </form>
     </OnboardingCard>
   );

@@ -107,7 +107,7 @@ describe("mail settings", () => {
   it("default to the local Mailpit outside production", () => {
     expect(parseServerEnv(local, "development")).toMatchObject({
       smtpUrl: "smtp://127.0.0.1:54325",
-      mailFrom: "Multi-tenant AI Starter <no-reply@localhost>",
+      mailFrom: "Tenantry <no-reply@localhost>",
     });
   });
 

@@ -1,10 +1,13 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
 
 import { UserAvatar } from "@/components/avatar";
+import { Card } from "@/components/card";
+import { MailIcon } from "@/components/icons/mail-icon";
+import { PlusIcon } from "@/components/icons/plus-icon";
 import { RolePill } from "@/components/role-pill";
+import { Th } from "@/components/table";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
@@ -29,56 +32,6 @@ import { isMemberStatus, memberStatusMessages } from "../form-state";
 import { InviteButton } from "./invite-button";
 import { InviteForm } from "./invite-form";
 import { MemberMenu } from "./member-menu";
-
-const CARD = "rounded-[14px] border border-input bg-background";
-
-function PlusIcon() {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      aria-hidden
-      className="size-[18px]"
-    >
-      <path d="M10 4v12M4 10h12" />
-    </svg>
-  );
-}
-
-function MailIcon() {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-      className="size-[18px]"
-    >
-      <rect x="2.5" y="4.5" width="15" height="11" rx="2" />
-      <path d="m3.5 6.5 6.5 5 6.5-5" />
-    </svg>
-  );
-}
-
-function Th({ children, className }: { children?: ReactNode; className?: string }) {
-  return (
-    <th
-      scope="col"
-      className={cn(
-        "border-b border-input px-4 py-2.5 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase",
-        className,
-      )}
-    >
-      {children}
-    </th>
-  );
-}
 
 export default async function MembersPage({
   params,
@@ -115,7 +68,7 @@ export default async function MembersPage({
         </div>
         {canInvite ? (
           <InviteButton>
-            <PlusIcon />
+            <PlusIcon size={20} />
             Invite members
           </InviteButton>
         ) : null}
@@ -148,7 +101,7 @@ export default async function MembersPage({
                 className={cn(
                   tabClass,
                   tab === id
-                    ? "border-primary font-semibold"
+                    ? "border-ring font-semibold"
                     : "border-transparent font-medium text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -158,7 +111,7 @@ export default async function MembersPage({
           </nav>
 
           {tab === "members" ? (
-            <section id="members" aria-label="Members" className={cn(CARD, "overflow-hidden")}>
+            <Card id="members" aria-label="Members" className="overflow-hidden">
               <div className="relative overflow-x-auto">
                 <table className="w-full border-collapse text-sm">
                   <thead>
@@ -238,13 +191,13 @@ export default async function MembersPage({
                   </tbody>
                 </table>
               </div>
-            </section>
+            </Card>
           ) : null}
 
           {canInvite && tab === "invitations" ? (
-            <section
+            <Card
               id="invitations"
-              className={cn(CARD, "flex flex-col gap-4 p-6")}
+              className="flex flex-col gap-4 p-6"
               aria-labelledby="pending-heading"
             >
               <h2 id="pending-heading" className="text-base font-bold">
@@ -262,7 +215,7 @@ export default async function MembersPage({
                       >
                         <span
                           aria-hidden
-                          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground/8 text-muted-foreground"
+                          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-hover text-muted-foreground"
                         >
                           <MailIcon />
                         </span>
@@ -302,17 +255,13 @@ export default async function MembersPage({
               ) : (
                 <p className="text-sm text-muted-foreground">No pending invitations.</p>
               )}
-            </section>
+            </Card>
           ) : null}
         </div>
 
         {canInvite && seats ? (
           <div className="flex min-w-0 flex-[1_1_22rem] flex-col gap-4">
-            <section
-              id="seats"
-              className={cn(CARD, "flex flex-col gap-3 p-6")}
-              aria-labelledby="seats-heading"
-            >
+            <Card id="seats" className="flex flex-col gap-3 p-6" aria-labelledby="seats-heading">
               <h2 id="seats-heading" className="text-base font-bold">
                 Seats
               </h2>
@@ -328,7 +277,7 @@ export default async function MembersPage({
                 {organization.role === "owner" ? (
                   <Link
                     href={`/o/${organization.slug}/billing` as Route}
-                    className="text-ring underline-offset-4 hover:underline"
+                    className="text-link underline-offset-4 hover:underline"
                   >
                     Add seats in Billing.
                   </Link>
@@ -336,17 +285,13 @@ export default async function MembersPage({
                   "Only owners can change the plan."
                 )}
               </p>
-            </section>
-            <section
-              id="invite"
-              className={cn(CARD, "flex flex-col gap-4 p-6")}
-              aria-labelledby="invite-heading"
-            >
+            </Card>
+            <Card id="invite" className="flex flex-col gap-4 p-6" aria-labelledby="invite-heading">
               <h2 id="invite-heading" className="text-base font-bold">
                 Invite people
               </h2>
               <InviteForm slug={organization.slug} viewerRole={organization.role} seats={seats} />
-            </section>
+            </Card>
           </div>
         ) : null}
       </div>

@@ -9,11 +9,19 @@ export function PageShell({
   className,
 }: Readonly<{ children: ReactNode; className?: string }>) {
   return (
-    <div className="min-h-screen bg-canvas px-4 py-6">
-      <Logo />
-      <main className={cn("mx-auto mt-[16vh] flex w-full max-w-[22rem] flex-col gap-6", className)}>
+    <div className="relative min-h-screen bg-canvas px-4 py-6 sm:px-10">
+      <Logo large />
+      <main className={cn("mx-auto mt-8 flex w-full max-w-[27.5rem] flex-col gap-6", className)}>
         {children}
       </main>
+    </div>
+  );
+}
+
+export function HeaderSlot({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground sm:absolute sm:top-6 sm:right-10 sm:min-h-7">
+      {children}
     </div>
   );
 }

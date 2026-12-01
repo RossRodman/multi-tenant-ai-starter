@@ -1,20 +1,14 @@
 import type { MembershipRole } from "@repo/db";
 
+import { Pill } from "@/components/pill";
 import { roleLabel } from "@/lib/roles";
-import { cn } from "@/lib/utils";
 
 const TONES: Record<MembershipRole, string> = {
   owner: "bg-accent text-accent-foreground",
-  admin: "bg-emerald-100 text-emerald-900 dark:bg-emerald-400/20 dark:text-emerald-200",
-  member: "bg-foreground/8 text-foreground/80",
+  admin: "bg-success-muted text-success-muted-foreground",
+  member: "bg-hover text-chip",
 };
 
 export function RolePill({ role }: { role: MembershipRole }) {
-  return (
-    <span
-      className={cn("inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold", TONES[role])}
-    >
-      {roleLabel(role)}
-    </span>
-  );
+  return <Pill className={TONES[role]}>{roleLabel(role)}</Pill>;
 }

@@ -33,7 +33,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ slug:
       </p>
       <Link
         href={`/o/${organization.slug}/members` as Route}
-        className="w-fit text-sm text-ring underline-offset-4 hover:underline"
+        className="w-fit text-sm text-link underline-offset-4 hover:underline"
       >
         View members
       </Link>

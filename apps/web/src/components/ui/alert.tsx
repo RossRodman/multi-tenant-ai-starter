@@ -2,6 +2,7 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 
+import { Icon } from "@/components/icons/icon";
 import { cn } from "@/lib/utils";
 
 const alertVariants = cva("flex gap-2 rounded-lg px-3 py-2.5 text-sm", {
@@ -21,19 +22,10 @@ const iconPaths = {
 
 function AlertIcon({ path }: { path: string }) {
   return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="mt-0.5 size-4 shrink-0"
-    >
+    <Icon size={16} strokeWidth={1.5} className="mt-0.5 size-4">
       <circle cx="8" cy="8" r="6.5" />
       <path d={path} />
-    </svg>
+    </Icon>
   );
 }
 

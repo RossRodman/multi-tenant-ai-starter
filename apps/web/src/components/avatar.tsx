@@ -2,11 +2,11 @@ import { cn } from "@/lib/utils";
 import { initials, personInitials } from "@/lib/format";
 
 const TINTS = [
-  "bg-indigo-100 text-indigo-800 dark:bg-indigo-400/20 dark:text-indigo-200",
-  "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/20 dark:text-emerald-200",
-  "bg-amber-100 text-amber-900 dark:bg-amber-400/20 dark:text-amber-200",
-  "bg-rose-100 text-rose-800 dark:bg-rose-400/20 dark:text-rose-200",
-  "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-200",
+  "bg-accent-strong text-accent-foreground",
+  "bg-success-muted text-success-muted-foreground",
+  "bg-avatar-amber text-avatar-amber-foreground",
+  "bg-avatar-pink text-avatar-pink-foreground",
+  "bg-avatar-orange text-avatar-orange-foreground",
 ];
 
 const tintFor = (seed: string) =>

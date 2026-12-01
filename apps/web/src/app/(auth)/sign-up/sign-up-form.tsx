@@ -16,8 +16,9 @@ export function SignUpForm() {
     <form action={action} className="flex flex-col gap-4">
       <Feedback state={state} />
       <Field
-        label="Name"
+        label="Full name"
         name="name"
+        placeholder="Alex Morgan"
         autoComplete="name"
         maxLength={NAME_MAX}
         required
@@ -25,7 +26,8 @@ export function SignUpForm() {
         error={state.fieldErrors?.name}
       />
       <Field
-        label="Email"
+        label="Work email"
+        placeholder="you@company.com"
         name="email"
         type="email"
         autoComplete="email"
@@ -40,6 +42,7 @@ export function SignUpForm() {
         autoComplete="new-password"
         minLength={PASSWORD_MIN_LENGTH}
         required
+        hint="At least 8 characters."
         error={state.fieldErrors?.password}
       />
       <SubmitButton pendingLabel="Creating account...">Create account</SubmitButton>

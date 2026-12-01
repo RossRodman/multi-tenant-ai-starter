@@ -152,7 +152,7 @@ export default async function AppHomePage({
 
         <Link
           href="/app/new"
-          className="flex h-10 items-center justify-center rounded-lg border border-dashed border-input text-sm text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
+          className="flex h-10 items-center justify-center rounded-lg border border-dashed border-input text-sm text-muted-foreground hover:bg-hover hover:text-foreground"
         >
           + Create a new organization
         </Link>

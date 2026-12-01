@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 
+import { CheckIcon } from "@/components/icons/check-icon";
 import { cn } from "@/lib/utils";
 
 const STEPS = ["Account", "Organization", "Team", "Done"] as const;
@@ -18,7 +19,7 @@ export function Stepper({ current }: { current: Step }) {
             {index > 0 ? (
               <li
                 aria-hidden
-                className={cn("h-px min-w-3 flex-1", done || active ? "bg-primary" : "bg-input")}
+                className={cn("h-px w-4 sm:w-6", done || active ? "bg-primary" : "bg-input")}
               />
             ) : null}
             <li
@@ -33,23 +34,11 @@ export function Stepper({ current }: { current: Step }) {
                 className={cn(
                   "flex size-5 shrink-0 items-center justify-center rounded-full border text-[11px]",
                   done && "border-primary bg-primary text-primary-foreground",
-                  active && "border-primary text-primary",
+                  active && "border-ring text-link",
                   !done && !active && "border-input",
                 )}
               >
-                {done ? (
-                  <svg
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    className="size-3"
-                  >
-                    <path d="m3.5 8.5 3 3 6-6.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                ) : (
-                  index + 1
-                )}
+                {done ? <CheckIcon strokeWidth={2} className="size-3" /> : index + 1}
               </span>
               <span className="hidden sm:inline">{step}</span>
               <span className="sr-only sm:hidden">{step}</span>

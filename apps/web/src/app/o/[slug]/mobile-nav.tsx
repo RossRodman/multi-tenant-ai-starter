@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { MenuIcon } from "@/components/icons/menu-icon";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 export function MobileNav({ switcher, children }: { switcher: ReactNode; children: ReactNode }) {
@@ -14,18 +15,9 @@ export function MobileNav({ switcher, children }: { switcher: ReactNode; childre
         {switcher}
         <SheetTrigger
           aria-label="Open menu"
-          className="flex size-9 shrink-0 items-center justify-center rounded-lg hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex size-9 shrink-0 items-center justify-center rounded-lg hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <svg
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            aria-hidden
-            className="size-5"
-          >
-            <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" strokeLinecap="round" />
-          </svg>
+          <MenuIcon className="size-5" />
         </SheetTrigger>
       </div>
       <SheetContent
