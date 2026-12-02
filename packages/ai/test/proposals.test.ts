@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { ToolError, createProposals, defineReadTool, defineWriteTool } from "../src";
 import type { ProposedAction, Tool } from "../src";
-import { memoryProposalStore } from "../src/testing";
+import { memoryProposalStore } from "./testing";
 
 function setup(
   overrides: { propose?: () => Promise<unknown>; apply?: () => Promise<unknown> } = {},

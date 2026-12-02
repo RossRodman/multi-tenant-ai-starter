@@ -48,7 +48,7 @@ export default async function OrganizationLayout({
 
   return (
     <div className="min-h-dvh bg-canvas md:flex">
-      <aside className="hidden w-66 shrink-0 flex-col justify-between gap-6 border-r border-input bg-background p-3 md:flex">
+      <aside className="hidden w-66 shrink-0 flex-col justify-between gap-6 overflow-y-auto border-r border-input bg-background p-3 md:sticky md:top-0 md:flex md:h-dvh">
         <div className="flex flex-col gap-5">
           <div className="px-1 pt-1">
             <Logo />

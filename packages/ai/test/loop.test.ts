@@ -4,7 +4,7 @@ import { z } from "zod";
 import { ToolError, defineReadTool, defineWriteTool, runTurn } from "../src";
 import type { AgentEvent, HistoryMessage, Tool } from "../src";
 import type { ModelRequest } from "../src/model";
-import { scriptedModel } from "../src/testing";
+import { scriptedModel } from "./testing";
 
 const ask: HistoryMessage[] = [{ role: "user", content: "hello" }];
 
