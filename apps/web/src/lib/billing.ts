@@ -25,13 +25,13 @@ export function planPrice(plan: PlanId, interval: BillingInterval) {
 export function planFeatures(plan: PlanId) {
   const { seats, aiMessages } = PLANS[plan];
   return [
-    seats === null ? "Unlimited seats" : `${String(seats)} seats`,
+    seats === null ? "Unlimited members" : `${String(seats)} members`,
     `${aiMessages.toLocaleString("en")} AI messages per month`,
   ];
 }
 
 export function seatsLeftLabel(left: number) {
-  return `${String(left)} ${left === 1 ? "seat" : "seats"} left`;
+  return `Room for ${String(left)} more ${left === 1 ? "member" : "members"}`;
 }
 
 export interface SeatUsage {

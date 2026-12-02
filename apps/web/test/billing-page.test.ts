@@ -141,9 +141,9 @@ describe("billing page", () => {
     expect(await render()).not.toContain("Downgrade");
   });
 
-  it("is not found for a member", async () => {
+  it("sends a member back to the overview", async () => {
     currentOrganization.mockResolvedValue({ ...organization, role: "member" });
-    await expect(render()).rejects.toThrow("not-found");
+    await expect(render()).rejects.toThrow("redirect:/o/acme");
     expect(loadBillingAccount).not.toHaveBeenCalled();
   });
 

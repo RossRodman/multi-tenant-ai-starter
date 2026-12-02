@@ -442,14 +442,85 @@ describe("organization_members", () => {
   });
 });
 
+describe("declining invitations", () => {
+  const decline = (user: User, id: string) =>
+    user.client.rpc("decline_invitation", { invitation_id: id });
+
+  async function setup(role: Role = "member") {
+    const owner = await newUser("dec-owner");
+    const invitee = await newUser("dec-invitee");
+    const org = await createOrg(owner);
+    const row = await inviteOk(owner, org.id, invitee.email, role);
+    return { owner, invitee, org, row };
+  }
+
+  const invitationExists = async (id: string) =>
+    (await db.query("select 1 from public.invitations where id = $1", [id])).rowCount === 1;
+
+  it("deletes the invitation and frees the seat", async () => {
+    const { owner, invitee, org, row } = await setup();
+    expect((await decline(invitee, row.id)).error).toBeNull();
+    expect(await invitationExists(row.id)).toBe(false);
+    expect((await owner.client.from("invitations").select().eq("id", row.id)).data).toEqual([]);
+    expect((await decline(invitee, row.id)).error?.code).toBe("IV001");
+    expect(org.id).toBeDefined();
+  });
+
+  it("fails the same way for another user, an expired, accepted or unknown invitation", async () => {
+    const messages = new Set<string>();
+    const expectMiss = (result: { error: { code?: string; message: string } | null }) => {
+      expect(result.error?.code).toBe("IV001");
+      messages.add(result.error?.message ?? "");
+    };
+
+    const { invitee, row } = await setup();
+    const stranger = await newUser("dec-stranger");
+    expectMiss(await decline(stranger, row.id));
+    expect(await invitationExists(row.id)).toBe(true);
+
+    await db.query(
+      "update public.invitations set expires_at = now() - interval '1 minute' where id = $1",
+      [row.id],
+    );
+    expectMiss(await decline(invitee, row.id));
+    expect(await invitationExists(row.id)).toBe(true);
+
+    const accepted = await setup();
+    await accepted.invitee.client.rpc("accept_invitation", { invitation_id: accepted.row.id });
+    expectMiss(await decline(accepted.invitee, accepted.row.id));
+    expect(await invitationExists(accepted.row.id)).toBe(true);
+
+    expectMiss(await decline(invitee, crypto.randomUUID()));
+    expect(messages.size).toBe(1);
+  });
+
+  it("requires a confirmed email", async () => {
+    const { invitee, row } = await setup();
+    await db.query("update auth.users set email_confirmed_at = null where id = $1", [invitee.id]);
+    expect((await decline(invitee, row.id)).error?.code).toBe("IV001");
+    expect(await invitationExists(row.id)).toBe(true);
+  });
+
+  it("is not available to anon", async () => {
+    const { row } = await setup();
+    const result = await anonClient().rpc("decline_invitation", { invitation_id: row.id });
+    expect(result.error?.code).toBe("42501");
+    expect(await invitationExists(row.id)).toBe(true);
+  });
+});
+
 describe("function privileges", () => {
   const functions = [
     "private.organization_ids_with_role(public.membership_role[])",
     "private.invited_organization_ids()",
     "private.keep_an_owner()",
     "private.accept_invitation(uuid)",
+    "private.decline_invitation(uuid)",
+    "private.delete_account()",
     "private.organization_members(uuid)",
     "public.accept_invitation(uuid)",
+    "public.decline_invitation(uuid)",
+    "public.delete_account()",
     "public.organization_members(uuid)",
   ];
 
@@ -473,9 +544,9 @@ describe("function privileges", () => {
 
     const { rows: invokers } = await db.query<{ proname: string; prosecdef: boolean }>(
       `select proname, prosecdef from pg_proc
-       where pronamespace = 'public'::regnamespace and proname in ('accept_invitation', 'organization_members')`,
+       where pronamespace = 'public'::regnamespace and proname in ('accept_invitation', 'decline_invitation', 'delete_account', 'organization_members')`,
     );
-    expect(invokers).toHaveLength(2);
+    expect(invokers).toHaveLength(4);
     expect(invokers.every((fn) => !fn.prosecdef)).toBe(true);
   });
 });

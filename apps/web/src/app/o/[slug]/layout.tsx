@@ -34,7 +34,7 @@ export default async function OrganizationLayout({
       pendingInvitations={invitations.length}
     />
   );
-  const links = <NavLinks slug={organization.slug} showSettings={canManage(organization.role)} />;
+  const links = <NavLinks slug={organization.slug} showBilling={canManage(organization.role)} />;
   const footer = (
     <div className="flex items-center gap-3 border-t border-input pt-4">
       <UserAvatar email={user.email ?? "?"} name={user.name} />

@@ -12,7 +12,7 @@ import { SignInForm } from "./sign-in-form";
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; notice?: string }>;
 }) {
   await redirectIfSignedIn();
   const params = await searchParams;
@@ -32,6 +32,7 @@ export default async function SignInPage({
         {params.error === "oauth" ? (
           <Alert variant="destructive">Google sign-in failed. Try again.</Alert>
         ) : null}
+        {params.notice === "account-deleted" ? <Alert>Your account was deleted.</Alert> : null}
         {googleEnabled ? (
           <>
             <GoogleForm next={next} />

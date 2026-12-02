@@ -83,7 +83,7 @@ describe("invitationEmail", () => {
 
   it("builds the link from the configured app URL", () => {
     expect(invitationUrl("https://app.example.com", "abc")).toBe(
-      "https://app.example.com/app?invitation=abc",
+      "https://app.example.com/app/invitations/abc",
     );
   });
 });

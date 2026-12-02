@@ -47,6 +47,8 @@ describe("protected routes without a session", () => {
   it.each([
     ["/app", "/app"],
     ["/app?invitation=abc", "/app?invitation=abc"],
+    ["/app/invitations/abc", "/app/invitations/abc"],
+    ["/app/account", "/app/account"],
     ["/app/new", "/app/new"],
     ["/o/acme", "/o/acme"],
     ["/o/acme/members", "/o/acme/members"],

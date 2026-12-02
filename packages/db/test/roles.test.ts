@@ -234,7 +234,7 @@ describe("organization writes", () => {
     }
   });
 
-  it.each(ROLES)("a %s cannot update id, created_at or delete", async (role) => {
+  it.each(ROLES)("a %s cannot update id or created_at", async (role) => {
     const { client } = actors[role];
     const id = await client
       .from("organizations")
@@ -246,8 +246,6 @@ describe("organization writes", () => {
       .update({ created_at: "2000-01-01T00:00:00Z" })
       .eq("id", org.id);
     expect(created.error?.code).toBe("42501");
-    const removed = await client.from("organizations").delete().eq("id", org.id);
-    expect(removed.error?.code).toBe("42501");
   });
 });
 

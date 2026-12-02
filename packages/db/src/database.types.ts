@@ -205,6 +205,12 @@ isOneToOne: false
               "input": Json,"tool": string
             }[]
                            },
+"decline_invitation":
+{ Args: { "invitation_id": string }; Returns: undefined
+                           },
+"delete_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "finish_proposal":
 { Args: { "href"?: string,"proposal_id": string,"succeeded": boolean }; Returns: undefined
                            },

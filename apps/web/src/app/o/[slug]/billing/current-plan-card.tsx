@@ -49,7 +49,7 @@ export function CurrentPlanCard({
       </div>
       <div className="flex flex-col gap-2 border-t border-input pt-4">
         <div className="flex justify-between text-sm">
-          <span className="font-semibold">Seats</span>
+          <span className="font-semibold">Members</span>
           <span className="text-muted-foreground">
             {seats.limit === null
               ? `${String(seats.used)} used · unlimited`
@@ -59,7 +59,7 @@ export function CurrentPlanCard({
         {seats.limit !== null ? (
           <div
             role="progressbar"
-            aria-label="Seats used"
+            aria-label="Members used"
             aria-valuemin={0}
             aria-valuemax={seats.limit}
             aria-valuenow={Math.min(seats.used, seats.limit)}

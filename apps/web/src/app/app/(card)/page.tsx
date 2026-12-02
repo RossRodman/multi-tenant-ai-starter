@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 
 import { OrganizationAvatar } from "@/components/avatar";
 import { OnboardingCard } from "@/components/onboarding-card";
-import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { appDestination } from "@/lib/app-destination";
 import { memberCountLabel } from "@/lib/format";
@@ -15,24 +14,18 @@ import { lastOpenedOrganization, listOrganizations } from "@/server/organization
 import { requireUser } from "@/server/session";
 import { getSupabase } from "@/server/supabase/client";
 
-import { acceptInvitationAction } from "./actions";
-import {
-  ACCEPT_ERROR_PARAM,
-  ACCEPT_ERROR_SEAT_LIMIT,
-  ACCEPT_ERROR_UNKNOWN,
-  errorMessages,
-} from "./form-state";
+import { acceptInvitationAction, declineInvitationAction } from "../actions";
 
 export default async function AppHomePage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: Promise<{ invitation?: string | string[] }>;
 }) {
   const user = await requireUser();
   const client = await getSupabase();
-  const params = await searchParams;
-  const { invitation } = params;
-  const invitationParam = typeof invitation === "string" ? invitation : undefined;
+  const { invitation } = await searchParams;
+  if (typeof invitation === "string")
+    redirect(`/app/invitations/${encodeURIComponent(invitation)}` as Route);
 
   const [organizations, invitations, lastOrg] = await Promise.all([
     listOrganizations(client, user.id),
@@ -41,7 +34,6 @@ export default async function AppHomePage({
   ]);
 
   const destination = appDestination({
-    invitationParam,
     pendingInvitations: invitations.length,
     lastOrg,
     organizations,
@@ -49,34 +41,12 @@ export default async function AppHomePage({
   if (destination.kind === "redirect") redirect(`/o/${destination.slug}` as Route);
   if (destination.kind === "create") redirect("/app/new");
 
-  const failed = params[ACCEPT_ERROR_PARAM] === ACCEPT_ERROR_UNKNOWN;
-  const full = params[ACCEPT_ERROR_PARAM] === ACCEPT_ERROR_SEAT_LIMIT;
-  const fullInvitation = full ? invitations.find(({ id }) => id === invitationParam) : undefined;
-  const unavailable =
-    !failed &&
-    !fullInvitation &&
-    invitationParam &&
-    !invitations.some(({ id }) => id === invitationParam);
-
   return (
     <OnboardingCard
       title="Choose an organization"
       description="Pick where you want to work. You can belong to several and switch any time."
     >
       <div className="flex flex-col gap-5">
-        {failed ? <Alert variant="destructive">{errorMessages.unknown}</Alert> : null}
-        {fullInvitation ? (
-          <Alert variant="destructive">
-            {fullInvitation.organization.name} has no free seats. Ask an owner to upgrade.
-          </Alert>
-        ) : null}
-        {unavailable ? (
-          <Alert variant="destructive">
-            This invitation is not available for {user.email}. It may have been accepted, expired,
-            been revoked or been sent to another address.
-          </Alert>
-        ) : null}
-
         {invitations.length > 0 ? (
           <section className="flex flex-col gap-3" aria-labelledby="invitations-heading">
             <h2
@@ -89,24 +59,33 @@ export default async function AppHomePage({
               {invitations.map((item) => (
                 <li
                   key={item.id}
-                  className={cn(
-                    "flex items-center gap-3 rounded-lg border border-input bg-background p-3",
-                    item.id === invitationParam && "ring-2 ring-ring",
-                  )}
+                  className="flex flex-wrap items-center gap-3 rounded-lg border border-input bg-background p-3"
                 >
                   <OrganizationAvatar name={item.organization.name} />
-                  <div className="flex min-w-0 flex-1 flex-col">
+                  <div className="flex min-w-0 flex-1 basis-40 flex-col">
                     <span className="truncate font-medium">{item.organization.name}</span>
                     <span className="truncate text-sm text-muted-foreground">
                       Invited by {item.invitedByEmail} as {roleLabel(item.role)}
                     </span>
                   </div>
-                  <form action={acceptInvitationAction}>
-                    <input type="hidden" name="id" value={item.id} />
-                    <Button type="submit" className="w-auto px-3 whitespace-nowrap">
-                      Accept and join
-                    </Button>
-                  </form>
+                  <div className="flex w-full gap-2 max-sm:[&>form]:flex-1 max-sm:[&_button]:w-full sm:w-auto">
+                    <form action={declineInvitationAction}>
+                      <input type="hidden" name="id" value={item.id} />
+                      <Button
+                        type="submit"
+                        variant="outline"
+                        className="w-auto px-3 whitespace-nowrap"
+                      >
+                        Decline
+                      </Button>
+                    </form>
+                    <form action={acceptInvitationAction}>
+                      <input type="hidden" name="id" value={item.id} />
+                      <Button type="submit" className="w-auto px-3 whitespace-nowrap">
+                        Accept and join
+                      </Button>
+                    </form>
+                  </div>
                 </li>
               ))}
             </ul>

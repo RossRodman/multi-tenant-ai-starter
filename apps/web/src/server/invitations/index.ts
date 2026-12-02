@@ -4,6 +4,8 @@ export { inviteMembers } from "./invite";
 export type { InviteResult } from "./invite";
 export {
   acceptInvitation,
+  declineInvitation,
+  getMyInvitation,
   listMyInvitations,
   listPendingInvitations,
   resendInvitation,

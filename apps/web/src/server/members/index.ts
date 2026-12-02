@@ -5,6 +5,9 @@ import type { Client, MembershipRole } from "@repo/db";
 import { displayNameSchema } from "../display-name";
 import { INSUFFICIENT_PRIVILEGE } from "../pg-errors";
 
+export { transferOwnership } from "./transfer";
+export type { TransferResult } from "./transfer";
+
 export type MemberError = "last_owner" | "forbidden" | "unknown";
 
 type MemberResult = { ok: true } | { ok: false; error: MemberError };

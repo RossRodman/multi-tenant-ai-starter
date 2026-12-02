@@ -64,7 +64,7 @@ export function SeatHint({
       className={over ? "text-sm text-destructive" : "text-sm text-muted-foreground"}
     >
       This adds {memberCountLabel(filled)}. You will use {String(after)} of {String(seats.limit)}{" "}
-      seats.
+      members.
       {over ? (
         <>
           {" "}

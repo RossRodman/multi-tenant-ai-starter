@@ -9,6 +9,7 @@ export {
 export type { PortalFlow } from "./checkout";
 export { PLANS, isPaidStatus, planForLookupKey, planRank, priceFor } from "./plans";
 export type { BillingInterval, PaidPlanId, PlanId } from "./plans";
+export { cancelCustomerBilling } from "./release";
 export { seedStripe } from "./seed";
 export { createStripe } from "./stripe";
 export type { Stripe } from "./stripe";

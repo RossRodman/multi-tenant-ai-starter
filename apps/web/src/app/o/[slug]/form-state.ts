@@ -30,19 +30,19 @@ export const inviteResultLabels: Record<InviteResult, string> = {
   not_sent: "Not sent. Resend it from Members.",
   invalid_email: "Invalid email",
   already_member: "Already a member",
-  seat_limit: "No free seats",
+  seat_limit: "Member limit reached",
   forbidden: "Not allowed",
   unknown: "Something went wrong",
 };
 
-export interface SettingsFormState {
+export interface ProfileFormState {
   error?: "forbidden" | "unknown";
-  fieldError?: string;
+  fieldErrors?: { name?: string; slug?: string };
   saved?: boolean;
-  value?: string;
+  values?: { name: string; slug: string };
 }
 
-export const settingsInitialState: SettingsFormState = {};
+export const profileInitialState: ProfileFormState = {};
 
 export const settingsFieldMessages: Record<
   Exclude<UpdateOrganizationError, "forbidden" | "unknown">,
@@ -84,7 +84,7 @@ export const memberStatusMessages: Record<
   already_member: { text: "This person is already a member.", variant: "destructive" },
   revoked: { text: "Invitation revoked.", variant: "success" },
   rate_limited: { text: "Too many invitations. Try again later.", variant: "destructive" },
-  seat_limit: { text: "No free seats. Upgrade to invite more.", variant: "destructive" },
+  seat_limit: { text: "Member limit reached. Upgrade to invite more.", variant: "destructive" },
 };
 
 export function isMemberStatus(value: string | undefined): value is MemberStatus {

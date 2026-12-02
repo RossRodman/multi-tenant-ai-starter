@@ -111,8 +111,8 @@ describe("inviteMembers", () => {
 
     const message = await waitForMessage(email);
     expect(message.subject).toBe(`${owner.email} invited you to Acme`);
-    expect(message.text).toContain(`http://localhost:3000/app?invitation=${invitation?.id ?? ""}`);
-    expect(message.html).toContain(`/app?invitation=${invitation?.id ?? ""}`);
+    expect(message.text).toContain(`http://localhost:3000/app/invitations/${invitation?.id ?? ""}`);
+    expect(message.html).toContain(`/app/invitations/${invitation?.id ?? ""}`);
     expect(message.text).toContain("as Admin");
   });
 

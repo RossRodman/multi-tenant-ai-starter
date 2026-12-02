@@ -9,6 +9,7 @@ export const INVITE_LIMIT = 50;
 const INVITE_WINDOW_MS = 60 * 60 * 1000;
 
 export const CHAT_LIMIT = 20;
+export const ACCOUNT_ACTION_LIMIT = 5;
 
 const SWEEP_ABOVE = 10_000;
 
@@ -92,6 +93,16 @@ export const inviteLimiter = createRateLimiter({
 });
 
 export const chatLimiter = createRateLimiter({ limit: CHAT_LIMIT, windowMs: WINDOW_MS });
+
+export const passwordChangeLimiter = createRateLimiter({
+  limit: ACCOUNT_ACTION_LIMIT,
+  windowMs: WINDOW_MS,
+});
+
+export const accountDeleteLimiter = createRateLimiter({
+  limit: ACCOUNT_ACTION_LIMIT,
+  windowMs: WINDOW_MS,
+});
 
 export function clientIp(headers: Headers, trustedProxyHops: number) {
   const hops = (headers.get("x-forwarded-for") ?? "")

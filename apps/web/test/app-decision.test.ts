@@ -5,24 +5,12 @@ import { appDestination } from "../src/lib/app-destination";
 const org = (slug: string) => ({ slug });
 
 const base = {
-  invitationParam: undefined,
   pendingInvitations: 0,
   lastOrg: undefined,
   organizations: [] as { slug: string }[],
 };
 
 describe("appDestination", () => {
-  it("shows the chooser for an invitation link, even with a last organization", () => {
-    expect(
-      appDestination({
-        ...base,
-        invitationParam: "abc",
-        lastOrg: "acme",
-        organizations: [org("acme")],
-      }),
-    ).toEqual({ kind: "chooser" });
-  });
-
   it("shows the chooser while an invitation is pending", () => {
     expect(
       appDestination({
