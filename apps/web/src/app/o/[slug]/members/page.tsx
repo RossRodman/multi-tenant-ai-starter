@@ -11,9 +11,10 @@ import { Th } from "@/components/table";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
-import { assignableRoles, canManage, canManageRole, roleLabel } from "@/lib/roles";
+import { invitationRowState, memberRowAccess, membersTab, overSeatLimit } from "@/lib/members-view";
+import { canManage, roleLabel } from "@/lib/roles";
 import { cn } from "@/lib/utils";
-import { seatsLeftLabel } from "@/lib/billing";
+import { liveInvitationEmails, seatsLeftLabel } from "@/lib/billing";
 import { getBilling } from "@/server/billing";
 import { listPendingInvitations } from "@/server/invitations";
 import { listMembers } from "@/server/members";
@@ -47,15 +48,15 @@ export default async function MembersPage({
 
   const { status, tab: tabParam } = await searchParams;
   const canInvite = canManage(organization.role);
-  const tab = canInvite && tabParam === "invitations" ? "invitations" : "members";
+  const tab = membersTab(organization.role, tabParam);
   const [members, pending, billing] = await Promise.all([
     listMembers(client, organization.id),
     canInvite ? listPendingInvitations(client, organization.id) : [],
     canInvite ? getBilling(client, organization.id) : null,
   ]);
   const seats = billing?.seats;
-  const overLimit = seats?.limit != null && members.length > seats.limit;
-  const assignable = assignableRoles(organization.role);
+  const overLimit = overSeatLimit(members.length, seats?.limit);
+  const now = new Date();
   const notice = isMemberStatus(status) ? memberStatusMessages[status] : null;
   const tabClass = "flex min-h-11 items-center border-b-2 px-1 text-[15px]";
 
@@ -74,10 +75,10 @@ export default async function MembersPage({
         ) : null}
       </div>
       {notice ? <Alert variant={notice.variant}>{notice.text}</Alert> : null}
-      {overLimit ? (
+      {overLimit && seats ? (
         <Alert variant="destructive">
-          {String(members.length)} of {String(seats.limit)} seats used. Remove members or upgrade to
-          invite more.
+          {String(members.length)} of {String(seats.limit)} members used. Remove members or upgrade
+          to invite more.
         </Alert>
       ) : null}
 
@@ -126,8 +127,10 @@ export default async function MembersPage({
                   </thead>
                   <tbody>
                     {members.map((member) => {
-                      const isSelf = member.userId === user.id;
-                      const editable = canManageRole(organization.role, member.role);
+                      const { isSelf, showMenu, roles } = memberRowAccess(
+                        { role: organization.role, userId: user.id },
+                        member,
+                      );
                       return (
                         <tr key={member.userId} className="border-b border-input last:border-b-0">
                           <td className="max-w-0 px-4 py-3">
@@ -157,12 +160,12 @@ export default async function MembersPage({
                             {formatDate(member.joinedAt)}
                           </td>
                           <td className="px-4 py-3 text-right">
-                            {isSelf || editable ? (
+                            {showMenu ? (
                               <MemberMenu
                                 email={member.email}
                                 slug={organization.slug}
                                 userId={member.userId}
-                                roles={editable ? assignable.filter((r) => r !== member.role) : []}
+                                roles={roles}
                                 changeRole={changeRoleAction}
                                 removal={
                                   isSelf
@@ -206,8 +209,11 @@ export default async function MembersPage({
               {pending.length > 0 ? (
                 <ul>
                   {pending.map((invitation) => {
-                    const manageable = canManageRole(organization.role, invitation.role);
-                    const expired = new Date(invitation.expiresAt) < new Date();
+                    const { manageable, expired } = invitationRowState(
+                      organization.role,
+                      invitation,
+                      now,
+                    );
                     return (
                       <li
                         key={invitation.id}
@@ -290,7 +296,15 @@ export default async function MembersPage({
               <h2 id="invite-heading" className="text-base font-bold">
                 Invite people
               </h2>
-              <InviteForm slug={organization.slug} viewerRole={organization.role} seats={seats} />
+              <InviteForm
+                slug={organization.slug}
+                viewerRole={organization.role}
+                seats={seats}
+                known={{
+                  pending: liveInvitationEmails(pending, now),
+                  members: members.map((member) => member.email),
+                }}
+              />
             </Card>
           </div>
         ) : null}

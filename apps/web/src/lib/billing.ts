@@ -39,4 +39,12 @@ export interface SeatUsage {
   limit: number | null;
 }
 
+export const liveInvitationEmails = (
+  invitations: readonly { email: string; expiresAt: string }[],
+  now: Date,
+) =>
+  invitations
+    .filter((invitation) => new Date(invitation.expiresAt) > now)
+    .map((invitation) => invitation.email);
+
 export const seatsFull = ({ used, limit }: SeatUsage) => limit !== null && used >= limit;

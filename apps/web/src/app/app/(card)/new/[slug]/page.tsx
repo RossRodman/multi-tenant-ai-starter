@@ -1,7 +1,10 @@
 import { notFound } from "next/navigation";
 
+import { liveInvitationEmails } from "@/lib/billing";
 import { canManage } from "@/lib/roles";
 import { getBilling } from "@/server/billing";
+import { listPendingInvitations } from "@/server/invitations";
+import { listMembers } from "@/server/members";
 import { currentOrganization } from "@/server/organizations";
 import { requireUser } from "@/server/session";
 import { getSupabase } from "@/server/supabase/client";
@@ -13,6 +16,21 @@ export default async function TeamStepPage({ params }: { params: Promise<{ slug:
   const organization = await currentOrganization(user.id, (await params).slug);
   if (!organization || !canManage(organization.role)) notFound();
 
-  const { seats } = await getBilling(await getSupabase(), organization.id);
-  return <TeamStep slug={organization.slug} viewerRole={organization.role} seats={seats} />;
+  const client = await getSupabase();
+  const [{ seats }, pending, members] = await Promise.all([
+    getBilling(client, organization.id),
+    listPendingInvitations(client, organization.id),
+    listMembers(client, organization.id),
+  ]);
+  return (
+    <TeamStep
+      slug={organization.slug}
+      viewerRole={organization.role}
+      seats={seats}
+      known={{
+        pending: liveInvitationEmails(pending, new Date()),
+        members: members.map((member) => member.email),
+      }}
+    />
+  );
 }
