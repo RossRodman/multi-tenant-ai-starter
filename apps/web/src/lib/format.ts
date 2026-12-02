@@ -26,3 +26,12 @@ export function emailInitials(email: string) {
 export function memberCountLabel(count: number) {
   return `${String(count)} ${count === 1 ? "member" : "members"}`;
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function daysLeftLabel(expiresAt: string, now = Date.now()) {
+  const left = new Date(expiresAt).getTime() - now;
+  if (left < DAY_MS) return "today";
+  if (left < 2 * DAY_MS) return "tomorrow";
+  return `in ${String(Math.floor(left / DAY_MS))} days`;
+}

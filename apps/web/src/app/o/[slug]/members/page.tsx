@@ -263,7 +263,7 @@ export default async function MembersPage({
           <div className="flex min-w-0 flex-[1_1_22rem] flex-col gap-4">
             <Card id="seats" className="flex flex-col gap-3 p-6" aria-labelledby="seats-heading">
               <h2 id="seats-heading" className="text-base font-bold">
-                Seats
+                Member limit
               </h2>
               <p className="text-[1.625rem] leading-tight font-bold tracking-tight">
                 {seats.limit === null
@@ -272,14 +272,14 @@ export default async function MembersPage({
               </p>
               <p className="text-sm text-muted-foreground">
                 {seats.limit === null
-                  ? "Unlimited seats on this plan."
+                  ? "Unlimited members on this plan."
                   : `${seatsLeftLabel(Math.max(seats.limit - seats.used, 0))}, ${String(seats.pending)} ${seats.pending === 1 ? "invitation" : "invitations"} pending.`}{" "}
                 {organization.role === "owner" ? (
                   <Link
                     href={`/o/${organization.slug}/billing` as Route}
                     className="text-link underline-offset-4 hover:underline"
                   >
-                    Add seats in Billing.
+                    Add more members in Billing.
                   </Link>
                 ) : (
                   "Only owners can change the plan."

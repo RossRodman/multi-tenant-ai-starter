@@ -3,7 +3,7 @@ import { Stepper } from "@/components/stepper";
 import { getServerEnv } from "@/server/env";
 import { requireUser } from "@/server/session";
 
-import { CreateOrganizationForm } from "../create-organization-form";
+import { CreateOrganizationForm } from "../../create-organization-form";
 
 export default async function NewOrganizationPage() {
   await requireUser();

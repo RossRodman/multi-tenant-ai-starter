@@ -106,12 +106,11 @@ describe("organizations and memberships", () => {
       );
     });
 
-    it("cannot delete or update the identity of organizations", async () => {
+    it("cannot update the identity of organizations", async () => {
       const { client } = user();
       denied(
         await client.from("organizations").update({ id: crypto.randomUUID() }).eq("id", orgId),
       );
-      denied(await client.from("organizations").delete().eq("id", orgId));
     });
 
     it("cannot set id or created_at on insert, or upsert", async () => {

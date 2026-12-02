@@ -26,7 +26,8 @@ export default async function BillingPage({
 }) {
   const user = await requireUser();
   const organization = await currentOrganization(user.id, (await params).slug);
-  if (!organization || !canManage(organization.role)) notFound();
+  if (!organization) notFound();
+  if (!canManage(organization.role)) redirect(`/o/${organization.slug}` as Route);
 
   const isOwner = organization.role === "owner";
   const configured = isBillingConfigured();

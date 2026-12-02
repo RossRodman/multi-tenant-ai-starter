@@ -13,7 +13,7 @@ import { SettingsIcon } from "@/components/icons/settings-icon";
 import { demoNavLinks } from "@/demo/nav";
 import { cn } from "@/lib/utils";
 
-export function NavLinks({ slug, showSettings }: { slug: string; showSettings: boolean }) {
+export function NavLinks({ slug, showBilling }: { slug: string; showBilling: boolean }) {
   const pathname = usePathname();
   const base = `/o/${slug}`;
   const links = [
@@ -21,12 +21,8 @@ export function NavLinks({ slug, showSettings }: { slug: string; showSettings: b
     { href: `${base}/assistant`, label: "Assistant", icon: <AssistantIcon /> },
     ...demoNavLinks(base),
     { href: `${base}/members`, label: "Members", icon: <MembersIcon /> },
-    ...(showSettings
-      ? [
-          { href: `${base}/billing`, label: "Billing", icon: <BillingIcon /> },
-          { href: `${base}/settings`, label: "Settings", icon: <SettingsIcon /> },
-        ]
-      : []),
+    ...(showBilling ? [{ href: `${base}/billing`, label: "Billing", icon: <BillingIcon /> }] : []),
+    { href: `${base}/settings`, label: "Settings", icon: <SettingsIcon /> },
   ];
 
   const isActive = (href: string) =>

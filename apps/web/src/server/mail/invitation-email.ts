@@ -47,7 +47,5 @@ export function invitationEmail({
 }
 
 export function invitationUrl(appUrl: string, invitationId: string) {
-  const url = new URL("/app", appUrl);
-  url.searchParams.set("invitation", invitationId);
-  return url.toString();
+  return new URL(`/app/invitations/${invitationId}`, appUrl).toString();
 }

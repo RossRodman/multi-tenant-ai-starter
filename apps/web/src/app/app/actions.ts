@@ -6,8 +6,13 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { text } from "@/lib/form";
-import { acceptInvitation } from "@/server/invitations";
-import { createOrganization, rememberOrganization } from "@/server/organizations";
+import { signOut } from "@/server/auth";
+import { acceptInvitation, declineInvitation } from "@/server/invitations";
+import {
+  createOrganization,
+  forgetOrganization,
+  rememberOrganization,
+} from "@/server/organizations";
 import { orgCreateLimiter } from "@/server/rate-limit";
 import { requireUser } from "@/server/session";
 import { getSupabase } from "@/server/supabase/client";
@@ -56,8 +61,25 @@ export async function acceptInvitationAction(formData: FormData): Promise<void> 
     await rememberOrganization(result.slug);
     redirect(`/o/${result.slug}` as Route);
   }
-  const params = new URLSearchParams({ invitation: id.data });
+  const params = new URLSearchParams();
   if (result.error === "unknown") params.set(ACCEPT_ERROR_PARAM, ACCEPT_ERROR_UNKNOWN);
   if (result.error === "seat_limit") params.set(ACCEPT_ERROR_PARAM, ACCEPT_ERROR_SEAT_LIMIT);
-  redirect(`/app?${params.toString()}` as Route);
+  const query = params.size > 0 ? `?${params.toString()}` : "";
+  redirect(`/app/invitations/${id.data}${query}` as Route);
+}
+
+export async function declineInvitationAction(formData: FormData): Promise<void> {
+  await requireUser();
+  const id = z.uuid().safeParse(text(formData, "id"));
+  if (id.success) await declineInvitation(await getSupabase(), id.data);
+  revalidatePath("/app");
+  redirect("/app");
+}
+
+export async function switchAccountAction(formData: FormData): Promise<void> {
+  const id = z.uuid().safeParse(text(formData, "id"));
+  await signOut(await getSupabase());
+  await forgetOrganization();
+  const next = id.success ? `/app/invitations/${id.data}` : "/app";
+  redirect(`/sign-in?next=${encodeURIComponent(next)}` as Route);
 }

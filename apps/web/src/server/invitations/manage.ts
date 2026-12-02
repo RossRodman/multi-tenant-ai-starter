@@ -77,6 +77,37 @@ export async function acceptInvitation(
   return { ok: true, slug: data };
 }
 
+export async function getMyInvitation(client: Client, id: string): Promise<MyInvitation | null> {
+  const { data, error } = await client
+    .from("invitations")
+    .select("id, role, invited_by_email, expires_at, organizations(name, slug)")
+    .eq("id", id)
+    .is("accepted_at", null)
+    .gt("expires_at", new Date().toISOString())
+    .maybeSingle();
+  if (error) throw new Error("Could not load the invitation", { cause: error });
+  if (!data) return null;
+
+  const { organizations, invited_by_email, expires_at, ...invitation } = data;
+  return {
+    ...invitation,
+    invitedByEmail: invited_by_email,
+    expiresAt: expires_at,
+    organization: organizations,
+  };
+}
+
+export async function declineInvitation(
+  client: Client,
+  id: string,
+): Promise<{ ok: true } | { ok: false; error: "not_available" | "unknown" }> {
+  const { error } = await client.rpc("decline_invitation", { invitation_id: id });
+  if (!error) return { ok: true };
+  if (error.code === NOT_AVAILABLE) return { ok: false, error: "not_available" };
+  console.error("Unexpected invitation error", { code: error.code, message: error.message });
+  return { ok: false, error: "unknown" };
+}
+
 export async function revokeInvitation(
   client: Client,
   organizationId: string,

@@ -4,12 +4,13 @@ const insert = vi.fn();
 const getSupabase = vi.fn(() => Promise.resolve({ from: () => ({ insert }) }));
 const revalidatePath = vi.fn();
 const acceptInvitation = vi.fn();
+const declineInvitation = vi.fn();
 const rememberOrganization = vi.fn();
 const requireUser = vi.fn(() => Promise.resolve({ id: "user-1", email: null, sessionId: "s" }));
 
 vi.mock("@/server/session", () => ({ requireUser }));
 vi.mock("@/server/supabase/client", () => ({ getSupabase }));
-vi.mock("@/server/invitations", () => ({ acceptInvitation }));
+vi.mock("@/server/invitations", () => ({ acceptInvitation, declineInvitation }));
 vi.mock("@/server/organizations/remember", () => ({ rememberOrganization }));
 vi.mock("next/cache", () => ({ revalidatePath }));
 vi.mock("next/navigation", () => ({
@@ -18,7 +19,8 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const { acceptInvitationAction, createOrganizationAction } = await import("../src/app/app/actions");
+const { acceptInvitationAction, createOrganizationAction, declineInvitationAction } =
+  await import("../src/app/app/actions");
 const { fieldMessages } = await import("../src/app/app/form-state");
 const { ORG_CREATE_LIMIT } = await import("../src/server/rate-limit");
 
@@ -125,11 +127,31 @@ describe("acceptInvitationAction", () => {
     expect(rememberOrganization).toHaveBeenCalledWith("acme");
   });
 
-  it("goes back to the chooser with the invitation and a failure marker", async () => {
+  it("goes back to the invitation page with a failure marker", async () => {
     acceptInvitation.mockResolvedValue({ ok: false, error: "unknown" });
     await expect(acceptInvitationAction(data())).rejects.toThrow(
-      `redirect:/app?invitation=${id}&error=unknown`,
+      `redirect:/app/invitations/${id}?error=unknown`,
     );
     expect(rememberOrganization).not.toHaveBeenCalled();
+  });
+});
+
+describe("declineInvitationAction", () => {
+  const id = "5f0d5c9e-3a4b-4c1d-8e2f-7a6b5c4d3e2f";
+
+  it("declines and goes back to the chooser", async () => {
+    declineInvitation.mockResolvedValue({ ok: true });
+    const data = new FormData();
+    data.set("id", id);
+    await expect(declineInvitationAction(data)).rejects.toThrow("redirect:/app");
+    expect(declineInvitation).toHaveBeenCalledExactlyOnceWith(expect.anything(), id);
+  });
+
+  it("does not call the database for a malformed id", async () => {
+    declineInvitation.mockClear();
+    const data = new FormData();
+    data.set("id", "not-a-uuid");
+    await expect(declineInvitationAction(data)).rejects.toThrow("redirect:/app");
+    expect(declineInvitation).not.toHaveBeenCalled();
   });
 });

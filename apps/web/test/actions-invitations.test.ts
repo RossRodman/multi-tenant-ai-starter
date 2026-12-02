@@ -11,16 +11,24 @@ const rememberOrganization = vi.fn();
 vi.mock("@/server/session", () => ({ requireUser }));
 vi.mock("@/server/supabase/client", () => ({ getSupabase }));
 vi.mock("@/server/organizations", () => ({
+  LAST_ORG_COOKIE: "last_org",
+  deleteOrganization: vi.fn(),
+  forgetOrganization: vi.fn(),
   getOrganization,
   updateOrganization,
   rememberOrganization,
 }));
+vi.mock("next/headers", () => ({ cookies: () => Promise.resolve({ get: vi.fn() }) }));
 vi.mock("@/server/invitations", () => ({
   inviteMembers,
   resendInvitation,
   revokeInvitation: vi.fn(),
 }));
-vi.mock("@/server/members", () => ({ changeRole: vi.fn(), removeMember: vi.fn() }));
+vi.mock("@/server/members", () => ({
+  changeRole: vi.fn(),
+  removeMember: vi.fn(),
+  transferOwnership: vi.fn(),
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
@@ -28,7 +36,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const { changeSlugAction, inviteMembersAction, resendInvitationAction } =
+const { inviteMembersAction, resendInvitationAction, updateOrganizationProfileAction } =
   await import("../src/app/o/[slug]/actions");
 const { INVITE_LIMIT } = await import("../src/server/rate-limit");
 
@@ -187,22 +195,36 @@ describe("inviteMembersAction submissions", () => {
   });
 });
 
-describe("changeSlugAction", () => {
-  it("remembers the new slug before redirecting to it", async () => {
-    updateOrganization.mockResolvedValue({ ok: true, slug: "renamed" });
+describe("updateOrganizationProfileAction", () => {
+  function profile(name: string, slug: string) {
     const data = new FormData();
     data.set("slug", "acme");
-    data.set("new_slug", "renamed");
-    await expect(changeSlugAction({}, data)).rejects.toThrow("redirect:/o/renamed/settings");
+    data.set("name", name);
+    data.set("new_slug", slug);
+    return data;
+  }
+
+  it("remembers the new slug before redirecting to it", async () => {
+    updateOrganization.mockResolvedValue({ ok: true, slug: "renamed" });
+    await expect(updateOrganizationProfileAction({}, profile("Acme", "renamed"))).rejects.toThrow(
+      "redirect:/o/renamed/settings",
+    );
+    expect(updateOrganization).toHaveBeenCalledExactlyOnceWith({}, "org-1", { slug: "renamed" });
     expect(rememberOrganization).toHaveBeenCalledWith("renamed");
+  });
+
+  it("renames without touching the slug", async () => {
+    updateOrganization.mockResolvedValue({ ok: true, slug: "acme" });
+    const state = await updateOrganizationProfileAction({}, profile("Acme Inc", "acme"));
+    expect(state.saved).toBe(true);
+    expect(updateOrganization).toHaveBeenCalledExactlyOnceWith({}, "org-1", { name: "Acme Inc" });
+    expect(rememberOrganization).not.toHaveBeenCalled();
   });
 
   it("does not touch the cookie when the change fails", async () => {
     updateOrganization.mockResolvedValue({ ok: false, error: "slug_taken" });
-    const data = new FormData();
-    data.set("slug", "acme");
-    data.set("new_slug", "taken");
-    await changeSlugAction({}, data);
+    const state = await updateOrganizationProfileAction({}, profile("Acme", "taken"));
+    expect(state.fieldErrors?.slug).toBe("This slug is already taken.");
     expect(rememberOrganization).not.toHaveBeenCalled();
   });
 });
