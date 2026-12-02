@@ -11,27 +11,33 @@ import { inviteMembersAction } from "../actions";
 import { inviteErrorMessages, inviteInitialState, rowsKey } from "../form-state";
 import { InviteResults } from "../invite-results";
 import { InviteRows } from "../invite-rows";
-import { SeatHint, countFilled, seatsBlocked } from "../seat-hint";
+import { SeatHint, formSeatDemand, noSeatDemand, seatsBlocked } from "../seat-hint";
+import type { KnownEmails } from "../seat-hint";
 
 export function InviteForm({
   slug,
   viewerRole,
   seats,
+  known,
 }: {
   slug: string;
   viewerRole: MembershipRole;
   seats: SeatUsage;
+  known: KnownEmails;
 }) {
   const [state, action] = useActionState(inviteMembersAction, inviteInitialState);
-  const [counted, setCounted] = useState({ submission: state.submission, filled: 0 });
-  const filled = counted.submission === state.submission ? counted.filled : 0;
-  const blocked = seatsBlocked(seats, filled);
+  const [counted, setCounted] = useState({ submission: state.submission, demand: noSeatDemand });
+  const demand = counted.submission === state.submission ? counted.demand : noSeatDemand;
+  const blocked = seatsBlocked(seats, demand);
 
   return (
     <form
       action={action}
       onChange={(event) => {
-        setCounted({ submission: state.submission, filled: countFilled(event.currentTarget) });
+        setCounted({
+          submission: state.submission,
+          demand: formSeatDemand(event.currentTarget, known),
+        });
       }}
       className="flex flex-col gap-4"
     >
@@ -42,7 +48,7 @@ export function InviteForm({
         initialRows={1}
         defaults={state.error ? state.rows : undefined}
       />
-      <SeatHint seats={seats} filled={filled} slug={slug} isOwner={viewerRole === "owner"} />
+      <SeatHint seats={seats} demand={demand} slug={slug} isOwner={viewerRole === "owner"} />
       {state.error ? <Alert variant="destructive">{inviteErrorMessages[state.error]}</Alert> : null}
       {state.results ? <InviteResults results={state.results} /> : null}
       <SubmitButton

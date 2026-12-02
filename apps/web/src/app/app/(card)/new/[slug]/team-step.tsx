@@ -9,7 +9,8 @@ import { inviteMembersAction } from "@/app/o/[slug]/actions";
 import { inviteErrorMessages, inviteInitialState, rowsKey } from "@/app/o/[slug]/form-state";
 import { InviteResults } from "@/app/o/[slug]/invite-results";
 import { InviteRows } from "@/app/o/[slug]/invite-rows";
-import { SeatHint, countFilled, seatsBlocked } from "@/app/o/[slug]/seat-hint";
+import { SeatHint, formSeatDemand, noSeatDemand, seatsBlocked } from "@/app/o/[slug]/seat-hint";
+import type { KnownEmails } from "@/app/o/[slug]/seat-hint";
 import { SubmitButton } from "@/app/(auth)/auth-ui";
 import { Alert } from "@/components/ui/alert";
 import type { SeatUsage } from "@/lib/billing";
@@ -22,14 +23,16 @@ export function TeamStep({
   slug,
   viewerRole,
   seats,
+  known,
 }: {
   slug: string;
   viewerRole: MembershipRole;
   seats: SeatUsage;
+  known: KnownEmails;
 }) {
   const [state, action] = useActionState(inviteMembersAction, inviteInitialState);
-  const [filled, setFilled] = useState(0);
-  const blocked = seatsBlocked(seats, filled);
+  const [demand, setDemand] = useState(noSeatDemand);
+  const blocked = seatsBlocked(seats, demand);
   const organizationHref = `/o/${slug}` as Route;
 
   if (state.results) {
@@ -60,7 +63,7 @@ export function TeamStep({
         <form
           action={action}
           onChange={(event) => {
-            setFilled(countFilled(event.currentTarget));
+            setDemand(formSeatDemand(event.currentTarget, known));
           }}
           className="flex flex-col gap-5"
         >
@@ -70,7 +73,7 @@ export function TeamStep({
             viewerRole={viewerRole}
             defaults={state.error ? state.rows : undefined}
           />
-          <SeatHint seats={seats} filled={filled} slug={slug} isOwner={viewerRole === "owner"} />
+          <SeatHint seats={seats} demand={demand} slug={slug} isOwner={viewerRole === "owner"} />
           {state.error ? (
             <Alert variant="destructive">{inviteErrorMessages[state.error]}</Alert>
           ) : null}
