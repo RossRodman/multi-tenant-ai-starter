@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   check:
-    name: Lint, typecheck and test
+    name: Lint, typecheck and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -35,9 +35,77 @@ jobs:
 
       - run: yarn typecheck
 
+      - run: yarn build
+
+  db:
+    name: Database
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - run: corepack enable
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+
+      - run: yarn install --immutable
+
+      - run: yarn supabase start -x studio,imgproxy,edge-runtime,vector,logflare
+
+      - run: yarn supabase db lint --fail-on error
+
+      - run: yarn db:types
+
+      - name: Check generated types are up to date
+        run: git diff --exit-code -- packages/db/src/database.types.ts
+
+      - name: Export local stack credentials
+        run: yarn db:env > .env
+
       - run: yarn test
 
-      - run: yarn build
+  e2e:
+    name: End-to-end
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - run: corepack enable
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+
+      - run: yarn install --immutable
+
+      - run: yarn supabase start -x studio,imgproxy,edge-runtime,vector,logflare
+
+      - name: Export local stack credentials
+        run: |
+          yarn db:env > .env
+          echo "NEXT_PUBLIC_APP_URL=http://localhost:3000" >> .env
+
+      - run: yarn workspace @repo/web build
+
+      - run: yarn workspace @repo/e2e playwright install --with-deps chromium
+
+      - run: yarn e2e
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            apps/e2e/playwright-report
+            apps/e2e/test-results
+          retention-days: 7
 
   docker:
     name: Docker image
