@@ -23,6 +23,22 @@ export default defineConfig(
     },
   },
   {
+    files: ["**/src/**/*.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@repo/*/testing", "**/test/**"],
+              message: "Test helpers must not reach application code.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["**/*.{js,mjs,cjs}"],
     extends: [tseslint.configs.disableTypeChecked],
   },

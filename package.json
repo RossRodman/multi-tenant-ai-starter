@@ -18,6 +18,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "docker:up": "docker compose up --build",
+    "e2e": "yarn workspace @repo/e2e e2e",
+    "e2e:screenshots": "yarn workspace @repo/e2e screenshots",
     "stripe:seed": "yarn workspace @repo/billing stripe:seed",
     "db:start": "supabase start",
     "db:stop": "supabase stop",

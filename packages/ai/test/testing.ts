@@ -1,7 +1,7 @@
-import type { ProposedAction } from "./loop";
-import type { AssistantBlock } from "./messages";
-import type { ModelClient, ModelRequest, ModelResponse, StopReason } from "./model";
-import type { ProposalStore } from "./proposals";
+import type { ProposedAction } from "../src/loop";
+import type { AssistantBlock } from "../src/messages";
+import type { ModelClient, ModelRequest, ModelResponse, StopReason } from "../src/model";
+import type { ProposalStore } from "../src/proposals";
 
 export interface ScriptedStep {
   extra?: AssistantBlock[];
