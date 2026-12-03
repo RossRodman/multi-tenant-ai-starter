@@ -16,16 +16,40 @@ Every multi-tenant product needs the same base before the first feature: organiz
 
 ## Screenshots
 
-|                                                                              |                                                                            |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| ![Create organization](docs/screenshots/create-organization.png)             | ![Organizations](docs/screenshots/organizations.png)                       |
-| **Create organization**: name and workspace URL, then an optional team step. | **Organizations**: pick one, accept an invitation or create a new one.     |
-| ![Invitation](docs/screenshots/invitation.png)                               | ![Members](docs/screenshots/members.png)                                   |
-| **Invitation**: the invitee joins with the email the invitation was sent to. | **Members**: roles, invitations and the seat limit of the plan.            |
-| ![Settings](docs/screenshots/settings.png)                                   | ![Billing](docs/screenshots/billing.png)                                   |
-| **Settings**: organization profile, ownership transfer and deletion.         | **Billing**: plan, seats, payment method and invoices, synced from Stripe. |
-| ![Checkout](docs/screenshots/checkout.png)                                   | ![Assistant](docs/screenshots/assistant.png)                               |
-| **Checkout**: Stripe's hosted page, opened from the plan cards.              | **Assistant**: proposes a change and waits for the member to confirm it.   |
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/create-organization.png" alt="Create organization"></td>
+    <td width="50%"><img src="docs/screenshots/organizations.png" alt="Organizations"></td>
+  </tr>
+  <tr>
+    <td><b>Create organization</b>: name and workspace URL, then an optional team step.</td>
+    <td><b>Organizations</b>: pick one, accept an invitation or create a new one.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/invitation.png" alt="Invitation"></td>
+    <td width="50%"><img src="docs/screenshots/members.png" alt="Members"></td>
+  </tr>
+  <tr>
+    <td><b>Invitation</b>: the invitee joins with the email the invitation was sent to.</td>
+    <td><b>Members</b>: roles, invitations and the seat limit of the plan.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/settings.png" alt="Settings"></td>
+    <td width="50%"><img src="docs/screenshots/billing.png" alt="Billing"></td>
+  </tr>
+  <tr>
+    <td><b>Settings</b>: organization profile, ownership transfer and deletion.</td>
+    <td><b>Billing</b>: plan, seats, payment method and invoices, synced from Stripe.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/checkout.png" alt="Checkout"></td>
+    <td width="50%"><img src="docs/screenshots/assistant.png" alt="Assistant"></td>
+  </tr>
+  <tr>
+    <td><b>Checkout</b>: Stripe's hosted page, opened from the plan cards.</td>
+    <td><b>Assistant</b>: proposes a change and waits for the member to confirm it.</td>
+  </tr>
+</table>
 
 ## Tech stack
 
@@ -137,24 +161,24 @@ supabase/         Local stack configuration, SQL migrations and auth email templ
 
 ## Configuration
 
-Set variables in `.env` at the repository root. The values below are the local ones from `.env.example`; `yarn db:env` prints the two Supabase keys.
+Set variables in `.env` at the repository root. The values below are the local ones from `.env.example`; the ones marked "from `yarn db:env`" are printed by that command.
 
-| Variable                               | Value                                                     | Description                                                                                                        |
-| -------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_APP_URL`                  | `http://localhost:3000`                                   | Required. Public URL of the app. Billing return URLs and the cookie `Secure` flag follow it.                       |
-| `NEXT_PUBLIC_SUPABASE_URL`             | `http://127.0.0.1:54321`                                  | Required. Supabase API URL.                                                                                        |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | from `yarn db:env`                                        | Required. Supabase publishable key. Secret keys are rejected here.                                                 |
-| `SUPABASE_SECRET_KEY`                  | from `yarn db:env`                                        | Required in production. Service-role key. Never give it a `NEXT_PUBLIC_` prefix.                                   |
-| `SUPABASE_DB_URL`                      | `postgresql://postgres:postgres@127.0.0.1:54322/postgres` | Tests only. Direct database connection.                                                                            |
-| `MAILPIT_URL`                          | `http://127.0.0.1:54324`                                  | Tests only, defaults to the same value. Mailpit API.                                                               |
-| `SMTP_URL`                             | `smtp://127.0.0.1:54325`                                  | Required in production, defaults to local Mailpit otherwise. SMTP server for invitation emails.                    |
-| `MAIL_FROM`                            | `Tenantry <no-reply@localhost>`                           | Required in production, defaults to the same value otherwise. Sender of invitation emails.                         |
-| `AUTH_GOOGLE_ENABLED`                  | `false`                                                   | Optional, defaults to `false`. `true` shows the Google button; needs the provider set up in Supabase.              |
-| `TRUSTED_PROXY_HOPS`                   | `1`                                                       | Optional, defaults to `1`. Number of proxies in front of the app, for the client address used by the rate limiter. |
-| `STRIPE_SECRET_KEY`                    | empty                                                     | Required in production. Stripe secret key. A live key is rejected outside production.                              |
-| `STRIPE_WEBHOOK_SECRET`                | empty                                                     | Required in production. Signing secret of the webhook endpoint, or the one `stripe listen` prints.                 |
-| `ANTHROPIC_API_KEY`                    | empty                                                     | Optional. Enables the assistant.                                                                                   |
-| `ANTHROPIC_MODEL`                      | `claude-opus-5-5`                                         | Optional, defaults to `claude-opus-5-5`. Model for the assistant.                                                  |
+| Variable                               | Value                           | Description                                                                                                        |
+| -------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_APP_URL`                  | `http://localhost:3000`         | Required. Public URL of the app. Billing return URLs and the cookie `Secure` flag follow it.                       |
+| `NEXT_PUBLIC_SUPABASE_URL`             | `http://127.0.0.1:54321`        | Required. Supabase API URL.                                                                                        |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | from `yarn db:env`              | Required. Supabase publishable key. Secret keys are rejected here.                                                 |
+| `SUPABASE_SECRET_KEY`                  | from `yarn db:env`              | Required in production. Service-role key. Never give it a `NEXT_PUBLIC_` prefix.                                   |
+| `SUPABASE_DB_URL`                      | from `yarn db:env`              | Tests only. Direct database connection.                                                                            |
+| `MAILPIT_URL`                          | `http://127.0.0.1:54324`        | Tests only, defaults to the same value. Mailpit API.                                                               |
+| `SMTP_URL`                             | `smtp://127.0.0.1:54325`        | Required in production, defaults to local Mailpit otherwise. SMTP server for invitation emails.                    |
+| `MAIL_FROM`                            | `Tenantry <no-reply@localhost>` | Required in production, defaults to the same value otherwise. Sender of invitation emails.                         |
+| `AUTH_GOOGLE_ENABLED`                  | `false`                         | Optional, defaults to `false`. `true` shows the Google button; needs the provider set up in Supabase.              |
+| `TRUSTED_PROXY_HOPS`                   | `1`                             | Optional, defaults to `1`. Number of proxies in front of the app, for the client address used by the rate limiter. |
+| `STRIPE_SECRET_KEY`                    | -                               | Required in production. Stripe secret key. A live key is rejected outside production.                              |
+| `STRIPE_WEBHOOK_SECRET`                | -                               | Required in production. Signing secret of the webhook endpoint, or the one `stripe listen` prints.                 |
+| `ANTHROPIC_API_KEY`                    | -                               | Optional. Enables the assistant.                                                                                   |
+| `ANTHROPIC_MODEL`                      | `claude-opus-5-5`               | Optional, defaults to `claude-opus-5-5`. Model for the assistant.                                                  |
 
 A public `NEXT_PUBLIC_APP_URL` with a local Supabase URL or the CLI demo key is rejected at startup.
 
